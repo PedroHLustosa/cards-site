@@ -11,7 +11,7 @@ const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getT
 <Base titulo="Novidades" descricao="O que mudou em cada versão do app Cards.">
   <section class="container secao">
     <h1>Novidades</h1>
-    <p class="leitura intro">O que mudou em cada versão do app, do mais novo para o mais antigo. Para saber primeiro, assine o <a href={url('/novidades/rss.xml')}>feed RSS</a>.</p>
+    <p class="leitura intro">O que mudou em cada versão do app, do mais novo para o mais antigo.</p>
 
     {
       posts.length === 0 ? (

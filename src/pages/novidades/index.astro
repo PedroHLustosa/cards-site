@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import Icon from '../../components/Icon.astro';
-import { url } from '../../lib/url.js';
 
 const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
 ---

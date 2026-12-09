@@ -8,7 +8,7 @@ Tem tarefa que se repete toda semana? Em vez de criar o mesmo card todo dia, cri
 
 ## Onde ficam
 
-Abra **Preferências** e toque em **Cards recorrentes**. Lá você vê as suas rotinas, pode buscar pelo nome e criar novas.
+Abra **Preferências** e toque em **Cards recorrentes**. Lá você vê as suas rotinas, pode buscar pelo nome, filtrar entre **Todos**, **Ativos** e **Pausados** e criar novas.
 
 ## Como criar uma rotina
 
@@ -18,7 +18,7 @@ Cada rotina tem:
 - **Título do card**, que aparece no quadro ("O que precisa ser feito?").
 - **Dias da semana** em que o card deve ser criado.
 - **Prazo:** sem prazo, no mesmo dia, no dia seguinte, ou outro intervalo. Você pode definir uma hora.
-- **Lembrete** com hora, se quiser ser avisado.
+- **Lembrete** com hora, se quiser ser avisado. Todo card da rotina avisa naquele horário, e o card de hoje também, se a hora ainda não passou.
 - **Dificuldade** e **etiquetas**.
 - **Responsáveis**, nos times.
 

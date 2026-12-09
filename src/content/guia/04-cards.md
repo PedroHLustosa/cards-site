@@ -30,7 +30,7 @@ Quando um card não dá para fazer, use **Adiar card**. Você escolhe entre cont
 
 ## Lembrete pessoal
 
-Em **Me lembrar** você escolhe quando ser avisado: em 30 minutos, 1 hora, 3 horas, 24 horas, ou um dia e hora que você definir. Só você é avisado, e dá para remover o lembrete.
+Em **Me lembrar** você escolhe quando ser avisado: em 30 minutos, 1 hora, 3 horas, 24 horas, ou um dia e hora que você definir. Ao criar o card, há atalhos para 08:00, 12:00 e 18:00. Só você é avisado, e dá para remover o lembrete. Enquanto o aviso está pendente, o card mostra um selo de alarme com o horário.
 
 ## Nos times
 

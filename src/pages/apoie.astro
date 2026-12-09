@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config.js';
+import { url } from '../lib/url.js';
+---
+
+<Base titulo="Apoie o projeto" descricao="O Cards roda em serviços gratuitos e é feito por uma pessoa só. Veja como ajudar o projeto a crescer.">
+  <section class="container secao">
+    <h1>Apoie o projeto</h1>
+    <p class="leitura intro">
+      O Cards é feito por uma pessoa só e hoje roda inteiro em serviços gratuitos. Funciona, mas tem limites. Se o app
+      for útil para você e quiser ajudar ele a crescer, qualquer valor faz diferença.
+    </p>
+
+    <div class="pix-grade">
+      <Card cor="var(--c-verde)" class="pix">
+        <h2>Contribuir por Pix</h2>
+        <dl>
+          <div>
+            <dt>{SITE.pix.tipo}</dt>
+            <dd class="mono chave" id="chave-pix" data-chave>{SITE.pix.chave}</dd>
+          </div>
+          <div>
+            <dt>Titular</dt>
+            <dd>{SITE.pix.titular}</dd>
+          </div>
+        </dl>
+        <button type="button" class="btn grande" data-copiar-pix>
+          <Icon nome="copiar" tamanho={18} />
+          <span data-copiar-texto>Copiar chave Pix</span>
+        </button>
+        <p class="aviso" data-pix-aviso hidden></p>
+        <p class="como">
+          No app do seu banco, abra o <strong>Pix</strong>, escolha <strong>Pagar com chave</strong>, cole a chave e
+          digite o valor que quiser. Confira se o nome do titular é o mesmo que aparece aqui antes de confirmar.
+        </p>
+      </Card>
+
+      <div class="motivos">
+        <h2>Para onde vai a ajuda</h2>
+        <ul>
+          <li>
+            <h3>Manter o app funcionando</h3>
+            <p>
+              Os serviços gratuitos que sustentam o Cards têm limites de uso. Um deles é a quantidade de e-mails que o
+              app pode enviar, como convites para times e avisos de conta. Quando o app cresce, esses limites apertam, e
+              ajuda para sair do plano gratuito resolve isso.
+            </p>
+          </li>
+          <li>
+            <h3>Chegar à Play Store</h3>
+            <p>
+              Hoje o app é instalado por download direto aqui no site. Para publicar na Play Store, é preciso uma conta
+              de desenvolvedor do Google, que é paga. Com ela, instalar e atualizar fica bem mais fácil para todo mundo.
+            </p>
+          </li>
+          <li>
+            <h3>Evoluir o projeto</h3>
+            <p>
+              Ainda quero melhorar muito o Cards. Mais recursos permitem dedicar mais tempo a isso e manter o app
+              estável enquanto ele cresce.
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="outras">
+      <h2>Sem possibilidade de contribuir agora?</h2>
+      <p>
+        Sem problema, apoiar é opcional e o app pode ser baixado e usado sem pagar nada. Você ajuda de outras formas:
+        contando para quem pode gostar, <a href={url('/reportar-problema/')}>reportando um problema</a> ou mandando uma
+        ideia.
+      </p>
+      <p class="acoes">
+        <a class="btn btn--sec" href={url('/baixar/')}>
+          <Icon nome="baixar" tamanho={18} />
+          Baixar o app
+        </a>
+        <a class="btn btn--sec" href={url('/novidades/')}>Ver as novidades</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .pix-grade {
+    display: grid;
+    gap: 2.5rem 3.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+  .pix {
+    padding-top: 1.8rem;
+  }
+  .pix h2 {
+    margin-bottom: 1rem;
+  }
+  dl {
+    margin: 0 0 1.4rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+  dt {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 0.15rem;
+  }
+  dd {
+    margin: 0;
+  }
+  .chave {
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.75rem;
+  }
+  .grande {
+    width: 100%;
+    min-height: 3.25rem;
+    font-size: 1.05rem;
+  }
+  .aviso {
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .como {
+    margin: 1.2rem 0 0;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .motivos ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.3rem;
+  }
+  .motivos h2 {
+    margin-bottom: 1.2rem;
+  }
+  .motivos li {
+    padding-left: 1rem;
+    border-left: 4px solid var(--border);
+  }
+  .motivos li:nth-child(1) {
+    border-left-color: var(--c-azul);
+  }
+  .motivos li:nth-child(2) {
+    border-left-color: var(--c-laranja);
+  }
+  .motivos li:nth-child(3) {
+    border-left-color: var(--c-rosa);
+  }
+  .motivos h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.2rem;
+  }
+  .motivos p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .outras {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    max-width: 62ch;
+  }
+  .outras .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.2rem 0 0;
+  }
+  @media (max-width: 860px) {
+    .pix-grade {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-copiar-pix]')!;
+  const texto = document.querySelector<HTMLElement>('[data-copiar-texto]')!;
+  const aviso = document.querySelector<HTMLElement>('[data-pix-aviso]')!;
+  const chave = document.querySelector<HTMLElement>('[data-chave]')!;
+
+  botao.addEventListener('click', async () => {
+    aviso.hidden = false;
+    aviso.setAttribute('role', 'status');
+    try {
+      await navigator.clipboard.writeText(chave.textContent!.trim());
+      texto.textContent = 'Chave copiada';
+      aviso.textContent = 'Agora é só colar no app do seu banco. Obrigado pelo apoio!';
+    } catch {
+      const faixa = document.createRange();
+      faixa.selectNodeContents(chave);
+      const selecao = window.getSelection();
+      selecao?.removeAllRanges();
+      selecao?.addRange(faixa);
+      aviso.textContent = 'Não consegui copiar sozinho. A chave está selecionada: segure e toque em Copiar.';
+    }
+  });
+</script>

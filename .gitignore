@@ -1,0 +1,10 @@
+﻿node_modules/
+dist/
+.astro/
+.env
+.env.*
+*.apk
+*.keystore
+*.jks
+google-services.json
+.DS_Store

@@ -9,3 +9,4 @@ dist/
 google-services.json
 .DS_Store
 .claude/
+.local/

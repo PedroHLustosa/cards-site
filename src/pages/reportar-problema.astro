@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config.js';
+---
+
+<Base titulo="Reportar um problema" descricao="Passo a passo para contar um problema ou uma ideia sobre o app Cards, mesmo sem conhecer o GitHub.">
+  <section class="container secao">
+    <h1>Reportar um problema</h1>
+    <p class="leitura intro">Achou um erro ou teve uma ideia? Conte aqui. O relato vai para um lugar chamado GitHub, e o passo a passo abaixo funciona mesmo para quem nunca usou.</p>
+
+    <p class="glossario"><strong>Issue</strong> é só o nome que o GitHub dá a um aviso de problema ou sugestão. Você preenche um formulário e pronto.</p>
+
+    <div class="grade">
+      <ol class="passos">
+        <li>
+          <h2>Crie uma conta gratuita no GitHub</h2>
+          <p>Se já tem conta, pule para o passo 2. Se não, abra <a href="https://github.com/signup">github.com/signup</a>, informe e-mail, uma senha e um nome de usuário. O GitHub manda um código por e-mail para confirmar. Leva uns 2 minutos e não custa nada.</p>
+        </li>
+        <li>
+          <h2>Abra o formulário</h2>
+          <p>Toque no botão abaixo, já com a conta aberta. Funciona no celular.</p>
+          <p>
+            <a class="btn" href={SITE.novaIssueUrl}>
+              <Icon nome="github" />
+              Abrir o formulário no GitHub
+            </a>
+          </p>
+        </li>
+        <li>
+          <h2>Escolha o tipo e preencha</h2>
+          <p>Toque em <strong>Encontrei um problema</strong> ou em <strong>Tenho uma ideia</strong>. Preencha o que souber. Só os campos marcados com asterisco são obrigatórios.</p>
+          <p>Num problema, ajuda muito saber a <strong>versão do app</strong>. Ela fica no fim da tela <strong>Preferências</strong>, escrita como "Cards, versão 1.2.6".</p>
+        </li>
+        <li>
+          <h2>Envie</h2>
+          <p>Toque no botão verde no fim do formulário (em inglês, <strong>Submit new issue</strong>). Pronto: o relato foi enviado e você ainda pode acrescentar detalhes depois, nos comentários.</p>
+        </li>
+      </ol>
+
+      <aside>
+        <Card cor="var(--c-vermelho)">
+          <h2 class="aviso">Antes de enviar</h2>
+          <p>O que você escreve aqui é <strong>público</strong>: qualquer pessoa pode ler. Por isso:</p>
+          <ul>
+            <li>Não escreva senhas.</li>
+            <li>Não coloque e-mails ou nomes de outras pessoas.</li>
+            <li>Não use dados reais de clientes, nem no texto nem nos prints. Cubra o que for pessoal antes de anexar a imagem.</li>
+          </ul>
+        </Card>
+        <Card cor="var(--c-verde)" class="dica">
+          <h2 class="aviso">Um bom relato tem</h2>
+          <ul>
+            <li>O que você estava fazendo.</li>
+            <li>O que aconteceu (e o que você esperava).</li>
+            <li>A versão do app e o modelo do celular.</li>
+          </ul>
+        </Card>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    color: var(--muted);
+  }
+  .glossario {
+    max-width: var(--leitura);
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 2.5rem;
+    border-left: 4px solid var(--brand);
+    background: var(--surface);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .grade {
+    display: grid;
+    gap: 2.5rem 4rem;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .passos {
+    list-style: none;
+    counter-reset: passo;
+    margin: 0;
+    padding: 0;
+  }
+  .passos > li {
+    counter-increment: passo;
+    position: relative;
+    padding: 0 0 2rem 3.4rem;
+  }
+  .passos > li::before {
+    content: counter(passo);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+  }
+  .passos > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.15rem;
+    top: 2.7rem;
+    bottom: 0.4rem;
+    width: 2px;
+    background: var(--border);
+  }
+  .passos h2 {
+    font-size: 1.35rem;
+    margin: 0.2rem 0 0.4rem;
+  }
+  .passos p {
+    max-width: 56ch;
+  }
+  aside {
+    display: grid;
+    gap: 1.1rem;
+    position: sticky;
+    top: 5.5rem;
+  }
+  .aviso {
+    font-size: 1.15rem;
+  }
+  aside ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  aside li {
+    margin-bottom: 0.4rem;
+  }
+  @media (max-width: 860px) {
+    .grade {
+      grid-template-columns: 1fr;
+    }
+    aside {
+      position: static;
+    }
+  }
+</style>

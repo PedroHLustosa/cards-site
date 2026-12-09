@@ -1,0 +1,23 @@
+name: Tenho uma ideia
+description: Sugira algo que o Cards poderia fazer
+title: "[Ideia] "
+labels: ["ideia"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pela ideia! Esta página é pública: não escreva senhas, e-mails de outras pessoas nem dados reais de clientes.
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Qual é a ideia?
+      description: Conte o que você gostaria de poder fazer no app.
+    validations:
+      required: true
+  - type: textarea
+    id: por-que
+    attributes:
+      label: Por que isso ajudaria?
+      description: Conte uma situação do seu dia em que faria diferença.
+    validations:
+      required: false

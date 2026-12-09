@@ -1,0 +1,55 @@
+/* Tokens do site Cards. Valores vêm do tema do app (colors.ts) e das cores de card. */
+:root {
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --ink: #14161b;
+  --muted: #565d6b;
+  --border: #e5e7eb;
+  --brand: #2563eb;
+  --on-brand: #ffffff;
+  --sombra: 0 1px 2px rgb(20 22 27 / 0.06);
+
+  --c-vermelho: #ef4444;
+  --c-laranja: #f97316;
+  --c-amarelo: #eab308;
+  --c-verde: #22c55e;
+  --c-turquesa: #14b8a6;
+  --c-azul: #3b82f6;
+  --c-violeta: #8b5cf6;
+  --c-rosa: #ec4899;
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --fonte-titulo: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-texto: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+  --largura: 1120px;
+  --leitura: 66ch;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f1115;
+  --surface: #181b21;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --border: #2a2e37;
+  --brand: #60a5fa;
+  --on-brand: #0f1115;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1115;
+    --surface: #181b21;
+    --ink: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #2a2e37;
+    --brand: #60a5fa;
+    --on-brand: #0f1115;
+    --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}

@@ -8,3 +8,4 @@ dist/
 *.jks
 google-services.json
 .DS_Store
+.claude/

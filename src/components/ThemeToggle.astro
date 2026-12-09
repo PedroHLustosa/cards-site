@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button type="button" class="tema" data-tema-toggle aria-label="Alternar tema claro e escuro" title="Alternar tema">
+  <span class="claro"><Icon nome="lua" /></span>
+  <span class="escuro"><Icon nome="sol" /></span>
+</button>
+
+<style>
+  .tema {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tema:hover {
+    border-color: var(--ink);
+  }
+  .escuro {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .claro {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .escuro {
+    display: inline;
+  }
+</style>
+
+<script>
+  // Mostra o ícone certo e guarda a escolha. O tema inicial já foi aplicado no <head> (sem piscar).
+  const botao = document.querySelector('[data-tema-toggle]');
+  botao?.addEventListener('click', () => {
+    const raiz = document.documentElement;
+    const escuroAgora = raiz.dataset.theme === 'dark';
+    const novo = escuroAgora ? 'light' : 'dark';
+    raiz.dataset.theme = novo;
+    try {
+      localStorage.setItem('tema', novo);
+    } catch {}
+  });
+</script>

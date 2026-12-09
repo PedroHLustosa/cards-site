@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+import { tipoInfo } from '../lib/tipos.js';
+
+interface Props {
+  tipo: 'novidade' | 'correcao' | 'aviso' | 'embreve';
+}
+const info = tipoInfo(Astro.props.tipo);
+---
+
+<span class="badge" style={`--cor:${info.cor}`}>
+  <Icon nome={info.icone} tamanho={14} />
+  {info.rotulo}
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.65rem 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--cor) 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--cor) 45%, transparent);
+  }
+  .badge :global(svg) {
+    color: var(--cor);
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url.js';
+---
+
+<Base titulo="Página não encontrada">
+  <section class="container secao">
+    <h1>Esse card não está no quadro</h1>
+    <p class="leitura">O endereço não existe ou foi movido. Volte para o começo ou veja as novidades.</p>
+    <p>
+      <a class="btn" href={url('/')}>Ir para o início</a>
+      <a class="btn btn--sec" href={url('/novidades/')}>Ver as novidades</a>
+    </p>
+  </section>
+</Base>

@@ -1,0 +1,166 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+import { url } from '../lib/url.js';
+
+const itens = [
+  { href: '/novidades/', rotulo: 'Novidades' },
+  { href: '/como-funciona/', rotulo: 'Como funciona' },
+  { href: '/reportar-problema/', rotulo: 'Reportar um problema' },
+];
+const atual = Astro.url.pathname;
+const ativo = (href: string) => atual.startsWith(url(href));
+---
+
+<header class="topo">
+  <div class="container barra">
+    <a class="marca" href={url('/')} aria-label="Cards, página inicial">
+      <Image src={logo} alt="" width={36} height={36} />
+      <span>Cards</span>
+    </a>
+
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+        {
+          itens.map((i) => (
+            <li>
+              <a href={url(i.href)} aria-current={ativo(i.href) ? 'page' : undefined}>
+                {i.rotulo}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="btn baixar" href={url('/baixar/')}>
+      <Icon nome="baixar" tamanho={18} />
+      Baixar
+    </a>
+    <ThemeToggle />
+    <button type="button" class="abrir" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="sr-only">Abrir menu</span>
+      <Icon nome="menu" tamanho={24} />
+    </button>
+  </div>
+</header>
+
+<style>
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-right: auto;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--fonte-titulo);
+    font-weight: 750;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+  }
+  .marca :global(img) {
+    border-radius: 9px;
+  }
+  .menu ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .menu a {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+    font-size: 0.98rem;
+  }
+  .menu a:hover {
+    background: var(--surface);
+  }
+  .menu a[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--brand);
+    border-radius: 0;
+  }
+  .baixar {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+  }
+  .abrir {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .abrir {
+      display: inline-grid;
+    }
+    .menu {
+      display: none;
+      position: absolute;
+      inset: 4rem 0 auto 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1.25rem 1rem;
+    }
+    .menu[data-aberto='true'] {
+      display: block;
+    }
+    .menu ul {
+      flex-direction: column;
+    }
+    .menu a {
+      padding: 0.85rem 0.5rem;
+      font-size: 1.1rem;
+    }
+    .baixar {
+      padding-inline: 0.8rem;
+    }
+  }
+  @media (max-width: 420px) {
+    .baixar {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.getElementById('menu');
+  function alternar(abrir: boolean) {
+    botao?.setAttribute('aria-expanded', String(abrir));
+    menu?.setAttribute('data-aberto', String(abrir));
+  }
+  botao?.addEventListener('click', () => alternar(botao.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') alternar(false);
+  });
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) alternar(false);
+  });
+</script>

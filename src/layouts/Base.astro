@@ -8,8 +8,8 @@ interface Props {
   titulo?: string;
   descricao?: string;
 }
-const { titulo, descricao = 'Cards é um quadro de cards para a rotina do dia do seu time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
-const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: o dia do seu time, em cards';
+const { titulo, descricao = 'Cards é um quadro de cards para organizar o seu dia, sozinho ou com um time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: seu dia, em cards';
 ---
 
 <!doctype html>

@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/url.js';
+
+const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+---
+
+<Base titulo="Novidades" descricao="O que mudou em cada versão do app Cards.">
+  <section class="container secao">
+    <h1>Novidades</h1>
+    <p class="leitura intro">O que mudou em cada versão do app, do mais novo para o mais antigo. Para saber primeiro, assine o <a href={url('/novidades/rss.xml')}>feed RSS</a>.</p>
+
+    {
+      posts.length === 0 ? (
+        <p>Ainda não há posts. O primeiro sai com a próxima atualização.</p>
+      ) : (
+        <ul class="lista">
+          {posts.map((p) => (
+            <li>
+              <PostCard post={p} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .intro {
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+</style>

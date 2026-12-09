@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TipoBadge from '../../components/TipoBadge.astro';
+import { tipoInfo } from '../../lib/tipos.js';
+import { dataLonga } from '../../lib/data.js';
+import { url } from '../../lib/url.js';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, mais_novo: posts[i - 1], mais_antigo: posts[i + 1] },
+  }));
+}
+
+const { post, mais_novo, mais_antigo } = Astro.props;
+const { Content } = await render(post);
+const { titulo, data, versao, tipo, resumo } = post.data;
+---
+
+<Base titulo={titulo} descricao={resumo}>
+  <article class="container secao" style={`--cor:${tipoInfo(tipo).cor}`}>
+    <p class="voltar"><a href={url('/novidades/')}>Todas as novidades</a></p>
+    <header class="cab">
+      <div class="meta">
+        <TipoBadge tipo={tipo} />
+        <span class="versao mono">v{versao}</span>
+        <time datetime={data.toISOString().slice(0, 10)}>{dataLonga(data)}</time>
+      </div>
+      <h1>{titulo}</h1>
+      <p class="resumo">{resumo}</p>
+    </header>
+    <div class="prosa">
+      <Content />
+    </div>
+
+    <nav class="vizinhos" aria-label="Outros posts">
+      {mais_antigo ? <a href={url(`/novidades/${mais_antigo.id}/`)}>Anterior: {mais_antigo.data.titulo}</a> : <span />}
+      {mais_novo ? <a href={url(`/novidades/${mais_novo.id}/`)}>Próximo: {mais_novo.data.titulo}</a> : <span />}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .voltar {
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+  .cab {
+    max-width: var(--leitura);
+    border-top: 4px solid var(--cor);
+    padding-top: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin-bottom: 1rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .resumo {
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+  .vizinhos {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: var(--leitura);
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+
+const itens = [
+  {
+    icone: 'adiar',
+    cor: 'var(--c-laranja)',
+    titulo: 'Adiar sem esconder o problema',
+    texto: 'Quando não dá para fazer hoje, você adia o card e diz o motivo. Ele não some: fica claro o que ficou para depois e por quê.',
+  },
+  {
+    icone: 'check',
+    cor: 'var(--c-verde)',
+    titulo: 'Um quadro do dia, sem acúmulo',
+    texto: 'O que você conclui sai do quadro do dia seguinte e fica guardado em Concluídos, com busca pelo título.',
+  },
+  {
+    icone: 'calendario',
+    cor: 'var(--c-violeta)',
+    titulo: 'Cards que voltam sozinhos',
+    texto: 'Monte uma rotina com os dias da semana, o prazo e um lembrete com hora, e o card recorrente volta quando precisar.',
+  },
+  {
+    icone: 'camadas',
+    cor: 'var(--c-turquesa)',
+    titulo: 'Colunas do seu jeito',
+    texto: 'Comece por um modelo pronto (Estudos, Metas, Dia a dia, Suporte, Campo e outros) e ajuste o que o seu plano permitir.',
+  },
+  {
+    icone: 'medidor',
+    cor: 'var(--c-azul)',
+    titulo: 'Carga medida em pontos',
+    texto: 'No time, cada card tem uma dificuldade. O dashboard soma os pontos e mostra quem está com a carga normal, alta ou em sobrecarga.',
+  },
+  {
+    icone: 'cadeado',
+    cor: 'var(--c-rosa)',
+    titulo: 'Cada card, só para quem precisa ver',
+    texto: 'No time, só os responsáveis e o líder enxergam um card. O líder pode liberar para mais pessoas quando fizer sentido.',
+  },
+];
+---
+
+<div class="dif">
+  <div class="titulo-bloco">
+    <h2>O que o Cards faz diferente</h2>
+    <p>Feito para a rotina, não para virar mais uma ferramenta pesada.</p>
+  </div>
+  <ul>
+    {
+      itens.map((i) => (
+        <li style={`--cor:${i.cor}`}>
+          <span class="icone">
+            <Icon nome={i.icone} tamanho={22} />
+          </span>
+          <div>
+            <h3>{i.titulo}</h3>
+            <p>{i.texto}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .dif {
+    display: grid;
+    gap: 2rem 4rem;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+  .titulo-bloco {
+    position: sticky;
+    top: 6rem;
+  }
+  .titulo-bloco p {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+  li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  .icone {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 12px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--cor) 18%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--cor) 50%, transparent);
+  }
+  h3 {
+    margin-bottom: 0.25rem;
+  }
+  li p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+  @media (max-width: 860px) {
+    .dif {
+      grid-template-columns: 1fr;
+    }
+    .titulo-bloco {
+      position: static;
+    }
+  }
+</style>

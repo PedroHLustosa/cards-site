@@ -1,10 +1,191 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import BoardMock from '../components/BoardMock.astro';
+import Diferenciais from '../components/Diferenciais.astro';
+import PostCard from '../components/PostCard.astro';
+import Card from '../components/Card.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config.js';
+import { url } from '../lib/url.js';
+
+const recentes = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime()).slice(0, 3);
 ---
 
 <Base>
+  <section class="hero container">
+    <div class="texto">
+      <h1>Seu dia, em cards</h1>
+      <p class="sub">
+        Um quadro para organizar tarefas, metas e estudos sozinho, ou para acompanhar a rotina de um time inteiro. Cada card tem prazo, dificuldade e um motivo quando fica para depois.
+      </p>
+      <p class="acoes">
+        <a class="btn" href={url('/baixar/')}>
+          <Icon nome="baixar" />
+          Baixar para Android
+        </a>
+        <a class="btn btn--sec" href={url('/como-funciona/')}>Ver como funciona</a>
+      </p>
+      <p class="versao mono">Versão {SITE.versaoAtual} para Android</p>
+    </div>
+    <BoardMock />
+  </section>
+
+  <section class="container secao dois">
+    <h2 class="titulo-sec">Sozinho ou com um time</h2>
+    <div class="paineis">
+      <Card cor="var(--c-turquesa)">
+        <h3>Só para mim</h3>
+        <p>Organize tarefas, metas, estudos e rotina de um jeito simples e direto. Sem responsáveis e sem equipe para configurar.</p>
+        <ul>
+          <li>Seis modelos prontos: Simples, Completo, Metas, Estudos, Dia a dia e Tarefas</li>
+          <li>Cards recorrentes e lembretes com hora</li>
+          <li>Agenda com alertas e visões de dia, semana e mês</li>
+          <li>Um dashboard só com os seus números</li>
+        </ul>
+      </Card>
+      <Card cor="var(--c-azul)">
+        <h3>Com um time</h3>
+        <p>Cada pessoa cuida dos seus cards ao longo do dia, e quem lidera acompanha prazos, carga e rendimento.</p>
+        <ul>
+          <li>Convite por link ou código, com adm, supervisor e membro</li>
+          <li>Vários responsáveis por card, com privacidade por card</li>
+          <li>Prioridade por pessoa, com justificativa</li>
+          <li>Dashboard com carga em pontos e métricas do time</li>
+        </ul>
+      </Card>
+    </div>
+    <p class="nota">Dá para ter vários fluxos na mesma conta, um individual e outros de time, e trocar entre eles em um toque.</p>
+  </section>
+
   <section class="container secao">
-    <h1>Seu dia, em cards</h1>
-    <p class="leitura">Página provisória: o layout base está pronto.</p>
+    <Diferenciais />
+  </section>
+
+  {
+    recentes.length > 0 ? (
+      <section class="container secao">
+        <div class="cab-sec">
+          <h2>Últimas novidades</h2>
+          <a href={url('/novidades/')}>Ver todas</a>
+        </div>
+        <ul class="posts">
+          {recentes.map((p) => (
+            <li>
+              <PostCard post={p} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null
+  }
+
+  <section class="container secao final">
+    <Card cor="var(--brand)" class="chamada">
+      <h2>Pronto para começar?</h2>
+      <p>O download é direto no site. Se achar um problema ou tiver uma ideia, o passo a passo para contar está em Reportar um problema.</p>
+      <p class="acoes">
+        <a class="btn" href={url('/baixar/')}>
+          <Icon nome="baixar" />
+          Baixar para Android
+        </a>
+        <a class="btn btn--sec" href={url('/reportar-problema/')}>Reportar um problema</a>
+      </p>
+    </Card>
   </section>
 </Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(2rem, 5vw, 3.5rem);
+  }
+  h1 {
+    font-size: clamp(3.2rem, 9vw, 6rem);
+    font-weight: 800;
+    font-stretch: 85%;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.35em;
+  }
+  .sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    max-width: 34ch;
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0.9rem;
+  }
+  .versao {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .titulo-sec {
+    margin-bottom: 1.5rem;
+  }
+  .paineis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .paineis h3 {
+    font-size: 1.5rem;
+  }
+  .paineis ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+  .paineis li {
+    margin-bottom: 0.45rem;
+  }
+  .nota {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+
+  .cab-sec {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .cab-sec h2 {
+    margin: 0;
+  }
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .final :global(.chamada) {
+    padding: 2.2rem 1.8rem;
+  }
+  .final h2 {
+    margin-bottom: 0.4rem;
+  }
+  .final p {
+    max-width: 56ch;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .paineis {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

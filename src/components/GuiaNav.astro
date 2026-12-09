@@ -1,0 +1,95 @@
+---
+import { url } from '../lib/url.js';
+
+interface Props {
+  paginas: { id: string; titulo: string }[];
+  atual?: string;
+}
+const { paginas, atual } = Astro.props;
+---
+
+<details class="movel">
+  <summary>Todas as páginas do guia</summary>
+  <ul>
+    {
+      paginas.map((p) => (
+        <li>
+          <a href={url(`/como-funciona/${p.id}/`)} aria-current={p.id === atual ? 'page' : undefined}>
+            {p.titulo}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<nav class="lateral" aria-label="Páginas do guia">
+  <p class="rotulo">Como funciona</p>
+  <ul>
+    {
+      paginas.map((p) => (
+        <li>
+          <a href={url(`/como-funciona/${p.id}/`)} aria-current={p.id === atual ? 'page' : undefined}>
+            {p.titulo}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-left: 3px solid transparent;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  a:hover {
+    background: var(--surface);
+  }
+  a[aria-current='page'] {
+    border-left-color: var(--brand);
+    font-weight: 650;
+    background: var(--surface);
+  }
+  .rotulo {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    margin: 0 0 0.6rem 0.75rem;
+  }
+  .lateral {
+    position: sticky;
+    top: 5.5rem;
+  }
+  .movel {
+    display: none;
+    margin-bottom: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.8rem 1rem;
+    font-weight: 600;
+    min-height: 2.75rem;
+  }
+  .movel ul {
+    padding: 0 0 0.5rem;
+  }
+  @media (max-width: 860px) {
+    .lateral {
+      display: none;
+    }
+    .movel {
+      display: block;
+    }
+  }
+</style>

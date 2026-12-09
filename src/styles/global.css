@@ -165,8 +165,11 @@ code,
 }
 .prosa table {
   border-collapse: collapse;
-  width: 100%;
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
   font-size: 0.95rem;
+  margin-bottom: 1.5rem;
 }
 .prosa th,
 .prosa td {

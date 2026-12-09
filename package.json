@@ -13,7 +13,8 @@
     "astro": "astro",
     "test": "node --test \"scripts/*.test.mjs\" \"src/**/*.test.js\"",
     "scan": "node scripts/scan-secrets.mjs . dist",
-    "check": "npm run test && npm run build && npm run scan"
+    "check": "npm run test && npm run build && npm run scan",
+    "links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

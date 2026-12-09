@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { url } from '../../lib/url.js';
+
+const paginas = (await getCollection('guia')).sort((a, b) => a.data.ordem - b.data.ordem);
+const cores = ['var(--c-azul)', 'var(--c-turquesa)', 'var(--c-verde)', 'var(--c-laranja)', 'var(--c-violeta)', 'var(--c-rosa)', 'var(--c-amarelo)'];
+---
+
+<Base titulo="Como funciona" descricao="Guia de uso do app Cards: fluxo individual, times, cards, agenda, dashboard e mais.">
+  <section class="container secao">
+    <h1>Como funciona</h1>
+    <p class="leitura intro">Um guia curto de como usar o Cards, sozinho ou com um time. Se for a primeira vez, comece por <a href={url('/como-funciona/primeiros-passos/')}>Primeiros passos</a>.</p>
+
+    <ul class="lista">
+      {
+        paginas.map((p, i) => (
+          <li>
+            <Card as="a" href={url(`/como-funciona/${p.id}/`)} cor={cores[i % cores.length]}>
+              <h2>{p.data.titulo}</h2>
+              <p>{p.data.resumo}</p>
+            </Card>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .lista :global(h2) {
+    font-size: 1.3rem;
+    margin-bottom: 0.4rem;
+  }
+  .lista :global(p) {
+    color: var(--muted);
+    margin: 0;
+  }
+</style>

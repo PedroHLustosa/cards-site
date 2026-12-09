@@ -14,7 +14,12 @@ const novidades = defineCollection({
 });
 
 const guia = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/guia' }),
+  // O número do início do arquivo só define a ordem de leitura; o endereço fica sem ele.
+  loader: glob({
+    pattern: '**/*.md',
+    base: './src/content/guia',
+    generateId: ({ entry }) => entry.replace(/\.md$/, '').replace(/^\d+-/, ''),
+  }),
   schema: z.object({
     titulo: z.string().min(3),
     ordem: z.number().int(),

@@ -7,7 +7,7 @@ const novidades = defineCollection({
   schema: z.object({
     titulo: z.string().min(3),
     data: z.coerce.date(),
-    versao: z.string().regex(/^\d+\.\d+\.\d+$/, 'use o formato 1.2.6'),
+    versao: z.string().regex(/^\d+\.\d+\.\d+$/, 'use o formato 1.3.0'),
     tipo: z.enum(['novidade', 'correcao', 'aviso', 'embreve']),
     resumo: z.string().min(10),
   }),

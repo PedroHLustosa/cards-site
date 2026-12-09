@@ -2,7 +2,7 @@ const REPO = 'PedroHLustosa/cards-site';
 
 export const SITE = {
   nome: 'Cards',
-  versaoAtual: '1.2.6',
+  versaoAtual: '1.3.0',
   repo: REPO,
   repoUrl: `https://github.com/${REPO}`,
   apkUrl: `https://github.com/${REPO}/releases/latest/download/cards.apk`,

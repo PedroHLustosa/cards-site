@@ -1,13 +1,14 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import TipoBadge from '../../components/TipoBadge.astro';
+import Capa from '../../components/Capa.astro';
+import Icon from '../../components/Icon.astro';
 import { tipoInfo } from '../../lib/tipos.js';
 import { dataLonga } from '../../lib/data.js';
 import { url } from '../../lib/url.js';
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+  const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime() || b.id.localeCompare(a.id));
   return posts.map((post, i) => ({
     params: { slug: post.id },
     props: { post, mais_novo: posts[i - 1], mais_antigo: posts[i + 1] },
@@ -17,66 +18,88 @@ export async function getStaticPaths() {
 const { post, mais_novo, mais_antigo } = Astro.props;
 const { Content } = await render(post);
 const { titulo, data, versao, tipo, resumo } = post.data;
+const info = tipoInfo(tipo);
 ---
 
-<Base titulo={titulo} descricao={resumo}>
-  <article class="container secao" style={`--cor:${tipoInfo(tipo).cor}`}>
-    <p class="voltar"><a href={url('/novidades/')}>Todas as novidades</a></p>
-    <header class="cab">
-      <div class="meta">
-        <TipoBadge tipo={tipo} />
-        <span class="versao mono">v{versao}</span>
+<Base titulo={titulo} descricao={resumo} capa="escura">
+  <article>
+    <Capa menor cor={info.cor} titulo={titulo} texto={resumo}>
+      <div slot="antes" class="meta">
+        <a href={url('/novidades/')}>Todas as novidades</a>
+        <span class="tipo">
+          <Icon nome={info.icone} tamanho={18} />
+          {info.rotulo} da versão {versao}
+        </span>
         <time datetime={data.toISOString().slice(0, 10)}>{dataLonga(data)}</time>
       </div>
-      <h1>{titulo}</h1>
-      <p class="resumo">{resumo}</p>
-    </header>
-    <div class="prosa">
-      <Content />
+    </Capa>
+    <div class="container corpo" style={`--cor:${info.cor}`}>
+      <div class="prosa">
+        <Content />
+      </div>
+      <nav class="vizinhos" aria-label="Outros posts">
+        {mais_antigo && <a href={url(`/novidades/${mais_antigo.id}/`)}><span>Anterior</span><b>{mais_antigo.data.titulo}</b></a>}
+        {mais_novo && <a class="prox" href={url(`/novidades/${mais_novo.id}/`)}><span>Próxima</span><b>{mais_novo.data.titulo}</b></a>}
+      </nav>
     </div>
-
-    <nav class="vizinhos" aria-label="Outros posts">
-      {mais_antigo ? <a href={url(`/novidades/${mais_antigo.id}/`)}>Anterior: {mais_antigo.data.titulo}</a> : <span />}
-      {mais_novo ? <a href={url(`/novidades/${mais_novo.id}/`)}>Próximo: {mais_novo.data.titulo}</a> : <span />}
-    </nav>
   </article>
 </Base>
 
 <style>
-  .voltar {
-    margin-bottom: 1.5rem;
-    font-size: 0.95rem;
-  }
-  .cab {
-    max-width: var(--leitura);
-    border-top: 4px solid var(--cor);
-    padding-top: 1.5rem;
-    margin-bottom: 2rem;
-  }
   .meta {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.3rem 1.4rem;
+    margin-bottom: 1.6rem;
+    font-weight: 600;
+  }
+  .tipo {
+    display: inline-flex;
     align-items: center;
-    gap: 0.5rem 0.9rem;
-    margin-bottom: 1rem;
-    color: var(--muted);
-    font-size: 0.92rem;
+    gap: 0.4rem;
   }
-  h1 {
-    font-size: clamp(2rem, 6vw, 3rem);
-  }
-  .resumo {
-    font-size: 1.2rem;
-    color: var(--muted);
+  .corpo {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
   }
   .vizinhos {
-    display: flex;
-    justify-content: space-between;
-    gap: 1.5rem;
-    max-width: var(--leitura);
-    margin-top: 3.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    max-width: 46rem;
+    margin-top: 4rem;
+  }
+  .vizinhos a {
+    padding: 1.1rem 1.25rem;
+    border-radius: 18px;
+    border-top: 6px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgb(10 20 50 / 0.1);
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .vizinhos a:hover {
+    transform: translateY(-4px);
+  }
+  .vizinhos span {
+    display: block;
+    color: var(--muted);
     font-size: 0.95rem;
+  }
+  .vizinhos b {
+    font-family: var(--fonte-titulo);
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+  .vizinhos .prox {
+    grid-column: 2;
+  }
+  @media (max-width: 560px) {
+    .vizinhos {
+      grid-template-columns: 1fr;
+    }
+    .vizinhos .prox {
+      grid-column: auto;
+    }
   }
 </style>

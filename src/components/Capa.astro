@@ -1,0 +1,83 @@
+---
+// Abertura das páginas internas: cor cheia por trás do topo e título grande.
+interface Props {
+  titulo: string;
+  texto?: string;
+  cor: string;
+  /** Cor do texto sobre a capa. */
+  tinta?: '#14161b' | '#ffffff';
+  /** Títulos longos (posts e guia) usam um corpo menor. */
+  menor?: boolean;
+}
+const { titulo, texto, cor, tinta = '#14161b', menor = false } = Astro.props;
+const temLado = Astro.slots.has('lado');
+---
+
+<section class:list={['capa', { menor, dupla: temLado }]} style={`--fundo:${cor};--tinta:${tinta}`}>
+  <div class="container dentro">
+    <div class="fala">
+      <slot name="antes" />
+      <h1>{titulo}</h1>
+      {texto && <p class="texto">{texto}</p>}
+      <slot />
+    </div>
+    {
+      temLado && (
+        <div class="lado">
+          <slot name="lado" />
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .capa {
+    margin-top: calc(-4rem - 1px);
+    padding: clamp(7rem, 12vw, 9.5rem) 0 clamp(2.5rem, 6vw, 5rem);
+    background: var(--fundo);
+    color: var(--tinta);
+    overflow-x: clip;
+  }
+  .dupla .dentro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  h1 {
+    margin-bottom: 0.28em;
+    font-size: clamp(3.6rem, 10vw, 8.5rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+  .dupla h1 {
+    font-size: clamp(3.4rem, 8.4vw, 7rem);
+  }
+  .menor h1 {
+    max-width: 17ch;
+    font-size: clamp(2.7rem, 6.6vw, 5.4rem);
+    font-stretch: 80%;
+    line-height: 0.93;
+    letter-spacing: -0.035em;
+  }
+  .texto {
+    max-width: 46ch;
+    margin-bottom: 0;
+    font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+    line-height: 1.45;
+  }
+  .fala :global(a:not(.btn)) {
+    color: inherit;
+  }
+  .fala :global(:focus-visible) {
+    outline-color: var(--tinta);
+  }
+  @media (max-width: 860px) {
+    .dupla .dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

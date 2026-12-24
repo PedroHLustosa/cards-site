@@ -1,44 +1,124 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import PostCard from '../../components/PostCard.astro';
+import Capa from '../../components/Capa.astro';
 import Icon from '../../components/Icon.astro';
+import { tipoInfo } from '../../lib/tipos.js';
+import { dataLonga } from '../../lib/data.js';
+import { url } from '../../lib/url.js';
 
 const posts = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime() || b.id.localeCompare(a.id));
 ---
 
-<Base titulo="Novidades" descricao="O que mudou em cada versão do app Cards.">
-  <section class="container secao">
-    <h1>Novidades</h1>
-    <p class="leitura intro">O que mudou em cada versão do app, do mais novo para o mais antigo.</p>
+<Base titulo="Novidades" descricao="O que mudou em cada versão do app Cards." capa="escura">
+  <Capa cor="#A78BFA" titulo="Novidades" texto="O que mudou em cada versão do app, do mais novo para o mais antigo." />
 
+  <section class="container">
     {
       posts.length === 0 ? (
-        <p>Ainda não há posts. O primeiro sai com a próxima atualização.</p>
+        <p class="vazio">Ainda não há posts. O primeiro sai com a próxima atualização.</p>
       ) : (
-        <ul class="lista">
-          {posts.map((p) => (
-            <li>
-              <PostCard post={p} />
-            </li>
-          ))}
-        </ul>
+        <ol class="versoes">
+          {posts.map((p) => {
+            const tipo = tipoInfo(p.data.tipo);
+            return (
+              <li>
+                <a href={url(`/novidades/${p.id}/`)} style={`--cor:${tipo.cor}`}>
+                  <span class="numero">{p.data.versao}</span>
+                  <span class="miolo">
+                    <span class="meta">
+                      <span class="tipo">
+                        <Icon nome={tipo.icone} tamanho={18} />
+                        {tipo.rotulo}
+                      </span>
+                      <time datetime={p.data.data.toISOString().slice(0, 10)}>{dataLonga(p.data.data)}</time>
+                    </span>
+                    <h2>{p.data.titulo}</h2>
+                    <span class="resumo">{p.data.resumo}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
       )
     }
   </section>
 </Base>
 
 <style>
-  .intro {
-    color: var(--muted);
-    margin-bottom: 2rem;
+  .vazio {
+    margin-block: 4rem;
   }
-  .lista {
+  .versoes {
     list-style: none;
-    margin: 0;
+    margin: -1.75rem 0 4rem;
     padding: 0;
     display: grid;
-    gap: 1.1rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+  }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    border-radius: 26px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: 0 10px 34px rgb(10 20 50 / 0.14);
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  a:hover {
+    transform: rotate(-0.7deg) translateY(-4px);
+  }
+  .numero {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    background: var(--cor);
+    color: #14161b;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(4.4rem, 10vw, 8rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+  }
+  .miolo {
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    margin-bottom: 0.9rem;
+    color: var(--muted);
+  }
+  .tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  h2 {
+    font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+    font-stretch: 85%;
+    line-height: 1.02;
+    margin-bottom: 0.4em;
+  }
+  .resumo {
+    display: block;
+    max-width: 58ch;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .numero {
+      place-items: center start;
+      padding: 1.1rem 1.4rem;
+    }
   }
 </style>

@@ -5,18 +5,21 @@ import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/url.js';
 
-const { capa = false } = Astro.props as { capa?: boolean };
+const { capa } = Astro.props as { capa?: 'clara' | 'escura' };
+const inicio = url('/');
 const itens = [
+  { href: '/', rotulo: 'Início' },
   { href: '/novidades/', rotulo: 'Novidades' },
   { href: '/como-funciona/', rotulo: 'Como funciona' },
   { href: '/reportar-problema/', rotulo: 'Reportar um problema' },
   { href: '/apoie/', rotulo: 'Apoie' },
 ];
 const atual = Astro.url.pathname;
-const ativo = (href: string) => atual.startsWith(url(href));
+const noInicio = atual === inicio;
+const ativo = (href: string) => (href === '/' ? noInicio : atual.startsWith(url(href)));
 ---
 
-<header class="topo" data-capa={capa ? '' : undefined}>
+<header class="topo" data-capa={capa} data-largo={noInicio ? '' : undefined}>
   <div class="container barra">
     <a class="marca" href={url('/')} aria-label="Cards, página inicial">
       <Image src={logo} alt="" width={36} height={36} />
@@ -29,6 +32,7 @@ const ativo = (href: string) => atual.startsWith(url(href));
           itens.map((i) => (
             <li>
               <a href={url(i.href)} aria-current={ativo(i.href) ? 'page' : undefined}>
+                {i.href === '/' && <Icon nome="casa" tamanho={18} />}
                 {i.rotulo}
               </a>
             </li>
@@ -41,6 +45,13 @@ const ativo = (href: string) => atual.startsWith(url(href));
       <Icon nome="baixar" tamanho={18} />
       Baixar
     </a>
+    {
+      !noInicio && (
+        <a class="casa" href={inicio} aria-label="Início">
+          <Icon nome="casa" tamanho={22} />
+        </a>
+      )
+    }
     <ThemeToggle />
     <button type="button" class="abrir" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span class="sr-only">Abrir menu</span>
@@ -59,28 +70,39 @@ const ativo = (href: string) => atual.startsWith(url(href));
     border-bottom: 1px solid var(--border);
     transition: background 0.25s, border-color 0.25s;
   }
-  /* sobre a abertura azul: topo transparente com texto branco */
+  /* sobre a capa colorida: topo transparente, com o texto na tinta da capa */
+  .topo[data-capa] {
+    --tinta: #14161b;
+    --contraste: #fff;
+  }
+  .topo[data-capa='clara'] {
+    --tinta: #fff;
+    --contraste: #14161b;
+  }
   .topo[data-capa]:not([data-rolou]) {
     background: transparent;
     backdrop-filter: none;
     border-color: transparent;
   }
   .topo[data-capa]:not([data-rolou]) .marca {
-    color: #fff;
+    color: var(--tinta);
   }
   .topo[data-capa]:not([data-rolou]) .baixar {
-    background: #fff;
-    color: #14161b;
+    background: var(--tinta);
+    color: var(--contraste);
   }
-  @media (min-width: 861px) {
+  @media (min-width: 981px) {
     .topo[data-capa]:not([data-rolou]) .menu a {
-      color: #fff;
+      color: var(--tinta);
     }
     .topo[data-capa]:not([data-rolou]) .menu a:hover {
-      background: #1d4ed8;
+      background: color-mix(in srgb, #14161b 14%, transparent);
+    }
+    .topo[data-capa]:not([data-rolou]) .menu a[aria-current='page'] {
+      box-shadow: inset 0 -3px 0 var(--tinta);
     }
   }
-  .topo[data-capa] .barra {
+  .topo[data-largo] .barra {
     width: calc(100% - 2 * clamp(1rem, 3vw, 2.5rem));
   }
   .barra {
@@ -106,14 +128,16 @@ const ativo = (href: string) => atual.startsWith(url(href));
   }
   .menu ul {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.1rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .menu a {
-    display: block;
-    padding: 0.5rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 8px;
     color: var(--ink);
     text-decoration: none;
@@ -131,6 +155,7 @@ const ativo = (href: string) => atual.startsWith(url(href));
     min-height: 2.75rem;
     padding: 0.4rem 1rem;
   }
+  .casa,
   .abrir {
     display: none;
     place-items: center;
@@ -143,7 +168,8 @@ const ativo = (href: string) => atual.startsWith(url(href));
     cursor: pointer;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 980px) {
+    .casa,
     .abrir {
       display: inline-grid;
     }

@@ -1,0 +1,355 @@
+---
+// Ensaio da instalação do APK: cada toque na tela leva ao passo seguinte.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Icon from './Icon.astro';
+import { SITE } from '../config.js';
+---
+
+<section class="instalar" data-instalar data-passo="1">
+  <div class="fala">
+    <h2>Instale em quatro toques</h2>
+    <p class="intro">Treine aqui antes de fazer no seu celular. O visual muda um pouco de um Android para outro.</p>
+    <ol>
+      <li>
+        <button type="button" data-ir="1"><h3>Baixe o arquivo</h3></button>
+        <p>Toque no botão de baixar. O arquivo se chama <code>cards.apk</code> e vai para a pasta Downloads do celular.</p>
+      </li>
+      <li>
+        <button type="button" data-ir="2"><h3>Abra o arquivo</h3></button>
+        <p>Toque na notificação de download ou procure por <code>cards.apk</code> no app Arquivos.</p>
+      </li>
+      <li>
+        <button type="button" data-ir="3"><h3>Permita a instalação</h3></button>
+        <p>O Android vai avisar que o app vem de uma fonte desconhecida. Toque em <strong>Configurações</strong> e ative <strong>Permitir desta fonte</strong> para o navegador ou o app Arquivos que você está usando. Depois volte.</p>
+      </li>
+      <li>
+        <button type="button" data-ir="4"><h3>Instale e abra</h3></button>
+        <p>Toque em <strong>Instalar</strong>. Se o Google Play Protect avisar que o app não é conhecido, é porque ele ainda não está na Play Store: toque em <strong>Instalar mesmo assim</strong>.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="aparelho" role="group" aria-label="Ensaio da instalação">
+    <div class="tela">
+      <div class="cena" data-cena="1">
+        <p class="t">Baixar o Cards</p>
+        <p class="s">Versão {SITE.versaoAtual}</p>
+        <button type="button" class="b cheio" data-prox="2"><Icon nome="baixar" tamanho={18} />Baixar</button>
+        <span class="risco"></span><span class="risco"></span><span class="risco curto"></span>
+      </div>
+      <div class="cena" data-cena="2" hidden>
+        <button type="button" class="aviso" data-prox="3">
+          <Icon nome="baixar" tamanho={22} />
+          <span><b>cards.apk</b><small>Download concluído. Toque para abrir.</small></span>
+        </button>
+        <span class="risco"></span><span class="risco"></span><span class="risco curto"></span>
+      </div>
+      <div class="cena" data-cena="3" hidden>
+        <p class="t">Instalar apps desconhecidos</p>
+        <p class="s">Navegador</p>
+        <button type="button" class="chave" role="switch" aria-checked="false" data-prox="4"><span>Permitir desta fonte</span><i></i></button>
+        <p class="s">Vale só para o app que baixou o arquivo. Dá para desligar depois.</p>
+      </div>
+      <div class="cena fundo" data-cena="4" hidden>
+        <div class="dialogo">
+          <p class="app"><Image src={logo} alt="" width={40} height={40} /><b>Cards</b></p>
+          <p>Quer instalar este app?</p>
+          <p class="pes">
+            <button type="button" class="b" data-prox="1">Cancelar</button>
+            <button type="button" class="b" data-prox="5">Instalar</button>
+          </p>
+        </div>
+      </div>
+      <div class="cena pronto" data-cena="5" hidden>
+        <Image src={logo} alt="" width={96} height={96} />
+        <p class="t">App instalado</p>
+        <p class="s">Agora é só fazer igual no seu celular.</p>
+        <button type="button" class="b" data-prox="1">Começar de novo</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .instalar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2.5rem clamp(2rem, 7vw, 6rem);
+    align-items: center;
+  }
+  h2 {
+    font-size: clamp(2.5rem, 5.4vw, 4.4rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .intro {
+    max-width: 44ch;
+    color: var(--muted);
+    font-size: 1.15rem;
+  }
+  ol {
+    list-style: none;
+    counter-reset: passo;
+    margin: 0;
+    padding: 0;
+    max-width: 40rem;
+  }
+  li {
+    counter-increment: passo;
+    position: relative;
+    padding: 0.9rem 0 0.9rem 3.8rem;
+    border-top: 1px solid var(--border);
+  }
+  li button {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  li button::before {
+    content: counter(passo);
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 12px;
+    border: 3px solid #2563eb;
+    font-family: var(--fonte-titulo);
+    font-size: 1.15rem;
+    font-weight: 750;
+    transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  li.agora button::before,
+  li.feito button::before {
+    background: #2563eb;
+    color: #fff;
+  }
+  li.agora button::before {
+    transform: rotate(-8deg) scale(1.12);
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  li p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .aparelho {
+    width: 320px;
+    padding: 9px;
+    border-radius: 44px;
+    background: #14161b;
+    box-shadow:
+      0 0 0 2px #3a3f4a,
+      0 34px 70px -20px rgb(10 25 80 / 0.45);
+  }
+  .tela {
+    position: relative;
+    height: 560px;
+    border-radius: 36px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .cena {
+    position: absolute;
+    inset: 0;
+    padding: 3rem 1.25rem 1.25rem;
+    animation: entra 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  @keyframes entra {
+    from {
+      transform: translateX(40px);
+      opacity: 0;
+    }
+  }
+  .cena p {
+    margin: 0;
+  }
+  .t {
+    font-family: var(--fonte-titulo);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .s {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--brand);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .cheio {
+    width: 100%;
+    margin: 1.4rem 0 2rem;
+    background: #2563eb;
+    color: #fff;
+  }
+  .risco {
+    display: block;
+    height: 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: var(--border);
+  }
+  .curto {
+    width: 55%;
+  }
+  .aviso,
+  .chave {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border: 0;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.3;
+    text-align: left;
+    box-shadow: 0 8px 26px rgb(10 20 50 / 0.18);
+    cursor: pointer;
+  }
+  .aviso :global(svg) {
+    flex: none;
+    color: var(--brand);
+  }
+  .aviso small {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .chave {
+    justify-content: space-between;
+    margin: 1.4rem 0 1rem;
+    font-weight: 600;
+  }
+  .chave i {
+    flex: none;
+    width: 50px;
+    height: 30px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--muted);
+    transition: background 0.2s;
+  }
+  .chave i::after {
+    content: '';
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .chave[aria-checked='true'] i {
+    background: #2563eb;
+  }
+  .chave[aria-checked='true'] i::after {
+    transform: translateX(20px);
+  }
+  .fundo {
+    display: grid;
+    align-items: end;
+    background: rgb(0 0 0 / 0.45);
+  }
+  .dialogo {
+    padding: 1.4rem 1.3rem 0.8rem;
+    border-radius: 26px;
+    background: var(--surface);
+  }
+  .app {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.15rem;
+  }
+  .dialogo .app {
+    margin-bottom: 0.8rem;
+  }
+  .pes {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .dialogo .pes {
+    margin-top: 1rem;
+  }
+  .pronto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    text-align: center;
+  }
+  @media (max-width: 900px) {
+    .instalar {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .aparelho {
+      width: min(320px, 100%);
+    }
+  }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-instalar]')!;
+  const cenas = [...raiz.querySelectorAll<HTMLElement>('[data-cena]')];
+  const itens = [...raiz.querySelectorAll('li')];
+  const chave = raiz.querySelector<HTMLElement>('.chave')!;
+
+  function ir(n: number, focar = false) {
+    cenas.forEach((c) => (c.hidden = Number(c.dataset.cena) !== n));
+    itens.forEach((li, i) => {
+      li.classList.toggle('feito', i + 1 < n);
+      li.classList.toggle('agora', i + 1 === n);
+      li.querySelector('button')!.toggleAttribute('aria-current', i + 1 === n);
+    });
+    if (n < 4) chave.setAttribute('aria-checked', 'false');
+    if (focar) [...cenas[n - 1].querySelectorAll<HTMLElement>('[data-prox]')].pop()?.focus({ preventScroll: true });
+  }
+  raiz.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ir],[data-prox]');
+    if (!b) return;
+    if (b.dataset.ir) {
+      ir(Number(b.dataset.ir));
+      // no celular a tela do ensaio fica abaixo da lista
+      if (matchMedia('(max-width: 900px)').matches) raiz.querySelector('.aparelho')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    if (b === chave) {
+      chave.setAttribute('aria-checked', 'true');
+      setTimeout(() => ir(4, true), 550);
+    } else ir(Number(b.dataset.prox), true);
+  });
+  ir(1);
+</script>

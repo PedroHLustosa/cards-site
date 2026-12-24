@@ -157,6 +157,9 @@ code,
   margin-top: 2.2em;
   font-size: 1.6rem;
 }
+.prosa > :first-child:first-child {
+  margin-top: 0;
+}
 .prosa h3 {
   margin-top: 1.8em;
 }

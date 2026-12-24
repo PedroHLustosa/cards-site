@@ -15,7 +15,7 @@ import '../styles/app.css';
 const recentes = (await getCollection('novidades')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime() || b.id.localeCompare(a.id)).slice(0, 3);
 ---
 
-<Base capa>
+<Base capa="clara" colado>
   <Abertura />
   <AppVivo />
 

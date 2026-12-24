@@ -7,10 +7,12 @@ import { url } from '../lib/url.js';
 interface Props {
   titulo?: string;
   descricao?: string;
-  /** A página abre com a cor cheia por trás do topo. */
-  capa?: boolean;
+  /** A página abre com cor cheia por trás do topo: tinta clara (branca) ou escura. */
+  capa?: 'clara' | 'escura';
+  /** O fim da página encosta no rodapé. */
+  colado?: boolean;
 }
-const { titulo, capa = false, descricao = 'Cards é um quadro de cards para organizar o seu dia, sozinho ou com um time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
+const { titulo, capa, colado = false, descricao = 'Cards é um quadro de cards para organizar o seu dia, sozinho ou com um time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: seu dia, em cards';
 ---
 
@@ -41,7 +43,7 @@ const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: seu dia, em cards'
     <main id="conteudo">
       <slot />
     </main>
-    <Footer colado={capa} />
+    <Footer colado={colado} />
   </body>
 </html>
 

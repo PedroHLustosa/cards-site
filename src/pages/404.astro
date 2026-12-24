@@ -1,15 +1,36 @@
 ---
 import Base from '../layouts/Base.astro';
+import Capa from '../components/Capa.astro';
+import Icon from '../components/Icon.astro';
 import { url } from '../lib/url.js';
 ---
 
-<Base titulo="Página não encontrada">
-  <section class="container secao">
-    <h1>Esse card não está no quadro</h1>
-    <p class="leitura">O endereço não existe ou foi movido. Volte para o começo ou veja as novidades.</p>
-    <p>
-      <a class="btn" href={url('/')}>Ir para o início</a>
-      <a class="btn btn--sec" href={url('/novidades/')}>Ver as novidades</a>
+<Base titulo="Página não encontrada" capa="clara" colado>
+  <Capa cor="#2563eb" tinta="#ffffff" titulo="Esse card não está no quadro" texto="O endereço não existe ou foi movido. Volte para o começo ou veja as novidades.">
+    <p class="acoes">
+      <a class="btn claro" href={url('/')}>
+        <Icon nome="casa" />
+        Ir para o início
+      </a>
+      <a class="btn contorno" href={url('/novidades/')}>Ver as novidades</a>
     </p>
-  </section>
+  </Capa>
 </Base>
+
+<style>
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.8rem 0 clamp(2rem, 12vh, 8rem);
+  }
+  .claro {
+    background: #fff;
+    color: #14161b;
+  }
+  .contorno {
+    background: none;
+    border-color: #fff;
+    color: #fff;
+  }
+</style>

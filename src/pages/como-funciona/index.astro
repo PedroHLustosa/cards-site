@@ -1,52 +1,152 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Card from '../../components/Card.astro';
+import Capa from '../../components/Capa.astro';
+import { corGuia } from '../../data/guia.js';
 import { url } from '../../lib/url.js';
 
 const paginas = (await getCollection('guia')).sort((a, b) => a.data.ordem - b.data.ordem);
-const cores = ['var(--c-azul)', 'var(--c-turquesa)', 'var(--c-verde)', 'var(--c-laranja)', 'var(--c-violeta)', 'var(--c-rosa)', 'var(--c-amarelo)'];
+// o texto inteiro de cada página entra na busca, sem as marcas do Markdown
+const limpo = (t = '') => t.replace(/[#*`>|\[\]()_-]+/g, ' ').replace(/\s+/g, ' ');
 ---
 
-<Base titulo="Como funciona" descricao="Guia de uso do app Cards: fluxo individual, times, cards, agenda, dashboard e mais.">
-  <section class="container secao">
-    <h1>Como funciona</h1>
-    <p class="leitura intro">Um guia curto de como usar o Cards, sozinho ou com um time. Se for a primeira vez, comece por <a href={url('/como-funciona/primeiros-passos/')}>Primeiros passos</a>.</p>
+<Base titulo="Como funciona" descricao="Guia de uso do app Cards: fluxo individual, times, cards, agenda, dashboard e mais." capa="escura">
+  <Capa cor="#2DD4BF" titulo="Como funciona" texto="Um guia curto de como usar o Cards, sozinho ou com um time. Se for a primeira vez, comece por Primeiros passos.">
+    <form class="busca" role="search" data-busca>
+      <label for="busca">O que você quer fazer?</label>
+      <input id="busca" type="search" placeholder="Por exemplo: adiar, lembrete, senha" autocomplete="off" />
+    </form>
+  </Capa>
 
-    <ul class="lista">
+  <section class="container">
+    <p class="sr-only" role="status" data-total></p>
+    <ul class="lista" data-lista>
       {
         paginas.map((p, i) => (
-          <li>
-            <Card as="a" href={url(`/como-funciona/${p.id}/`)} cor={cores[i % cores.length]}>
+          <li data-texto={`${p.data.titulo} ${p.data.resumo} ${limpo(p.body)}`} style={`--cor:${corGuia(i)}`}>
+            <a href={url(`/como-funciona/${p.id}/`)}>
               <h2>{p.data.titulo}</h2>
               <p>{p.data.resumo}</p>
-            </Card>
+            </a>
           </li>
         ))
       }
     </ul>
+    <p class="nada" data-nada hidden>
+      Nada no guia com essas palavras. Tente outra ou <a href={url('/reportar-problema/')}>mande a sua dúvida</a>.
+    </p>
   </section>
 </Base>
 
 <style>
-  .intro {
-    color: var(--muted);
-    margin-bottom: 2rem;
+  .busca {
+    margin-top: 1.8rem;
+    max-width: 34rem;
+  }
+  .busca label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 650;
+  }
+  input {
+    width: 100%;
+    min-height: 3.6rem;
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 16px;
+    background: #14161b;
+    color: #fff;
+    font: inherit;
+    font-size: 1.15rem;
+    color-scheme: dark;
+  }
+  input::placeholder {
+    color: #b9c0cc;
   }
   .lista {
     list-style: none;
-    margin: 0;
+    margin: -1.75rem 0 4rem;
     padding: 0;
     display: grid;
     gap: 1.1rem;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   }
-  .lista :global(h2) {
-    font-size: 1.3rem;
-    margin-bottom: 0.4rem;
+  .lista a {
+    display: block;
+    height: 100%;
+    min-height: 12.5rem;
+    padding: 1.5rem 1.4rem;
+    border-radius: 22px;
+    border-top: 10px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 8px 26px rgb(10 20 50 / 0.12);
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+      background 0.2s,
+      color 0.2s;
   }
-  .lista :global(p) {
-    color: var(--muted);
+  .lista a:hover,
+  .lista a:focus-visible {
+    transform: rotate(-1.2deg) translateY(-6px);
+    background: var(--cor);
+    color: #14161b;
+  }
+  .lista a:hover p,
+  .lista a:focus-visible p {
+    color: #14161b;
+  }
+  h2 {
+    font-size: 1.85rem;
+    font-stretch: 85%;
+    line-height: 1;
+    margin-bottom: 0.45em;
+  }
+  .lista p {
     margin: 0;
+    color: var(--muted);
+  }
+  .nada {
+    margin: 3rem 0 6rem;
+    font-size: 1.15rem;
   }
 </style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-busca]')!;
+  const campo = form.querySelector('input')!;
+  const itens = [...document.querySelectorAll<HTMLElement>('[data-lista] > li')];
+  const nada = document.querySelector<HTMLElement>('[data-nada]')!;
+  const total = document.querySelector<HTMLElement>('[data-total]')!;
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const base = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const textos = itens.map((li) => base(li.dataset.texto!));
+
+  function filtrar() {
+    const palavras = base(campo.value).split(/\s+/).filter(Boolean);
+    const antes = new Map(itens.filter((li) => !li.hidden).map((li) => [li, li.getBoundingClientRect()]));
+    itens.forEach((li, i) => (li.hidden = !palavras.every((p) => textos[i].includes(p))));
+    const visiveis = itens.filter((li) => !li.hidden);
+    nada.hidden = visiveis.length > 0;
+    total.textContent = palavras.length ? `${visiveis.length} ${visiveis.length === 1 ? 'página encontrada' : 'páginas encontradas'}` : '';
+    if (calmo) return;
+    // cada card desliza do lugar antigo para o novo
+    visiveis.forEach((li) => {
+      const a = antes.get(li);
+      const d = li.getBoundingClientRect();
+      if (a && a.left === d.left && a.top === d.top) return;
+      li.animate(a ? [{ transform: `translate(${a.left - d.left}px, ${a.top - d.top}px)` }, { transform: 'none' }] : [{ transform: 'scale(0.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
+        duration: 320,
+        easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.1)',
+      });
+    });
+  }
+  campo.addEventListener('input', filtrar);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const visiveis = itens.filter((li) => !li.hidden);
+    if (campo.value.trim() && visiveis.length === 1) visiveis[0].querySelector('a')!.click();
+  });
+  if (campo.value) filtrar();
+</script>

@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Capa from '../../components/Capa.astro';
 import GuiaNav from '../../components/GuiaNav.astro';
+import { corGuia } from '../../data/guia.js';
 import { url } from '../../lib/url.js';
 
 export async function getStaticPaths() {
@@ -9,61 +11,89 @@ export async function getStaticPaths() {
   const lista = paginas.map((p) => ({ id: p.id, titulo: p.data.titulo }));
   return paginas.map((pagina, i) => ({
     params: { slug: pagina.id },
-    props: { pagina, lista, anterior: paginas[i - 1], proxima: paginas[i + 1] },
+    props: { pagina, lista, cor: corGuia(i), corAnt: corGuia(i - 1), corProx: corGuia(i + 1), anterior: paginas[i - 1], proxima: paginas[i + 1] },
   }));
 }
 
-const { pagina, lista, anterior, proxima } = Astro.props;
+const { pagina, lista, cor, corAnt, corProx, anterior, proxima } = Astro.props;
 const { Content } = await render(pagina);
 ---
 
-<Base titulo={pagina.data.titulo} descricao={pagina.data.resumo}>
-  <div class="container secao layout">
+<Base titulo={pagina.data.titulo} descricao={pagina.data.resumo} capa="escura">
+  <Capa menor cor={cor} titulo={pagina.data.titulo} texto={pagina.data.resumo}>
+    <p slot="antes" class="volta"><a href={url('/como-funciona/')}>Todo o guia</a></p>
+  </Capa>
+  <div class="container layout">
     <GuiaNav paginas={lista} atual={pagina.id} />
     <article>
-      <h1>{pagina.data.titulo}</h1>
-      <p class="resumo">{pagina.data.resumo}</p>
       <div class="prosa">
         <Content />
       </div>
       <nav class="vizinhos" aria-label="Navegar pelo guia">
-        {anterior ? <a href={url(`/como-funciona/${anterior.id}/`)}>Anterior: {anterior.data.titulo}</a> : <span />}
-        {proxima ? <a href={url(`/como-funciona/${proxima.id}/`)}>Próxima: {proxima.data.titulo}</a> : <span />}
+        {anterior && <a style={`--cor:${corAnt}`} href={url(`/como-funciona/${anterior.id}/`)}><span>Anterior</span><b>{anterior.data.titulo}</b></a>}
+        {proxima && <a class="prox" style={`--cor:${corProx}`} href={url(`/como-funciona/${proxima.id}/`)}><span>Próxima</span><b>{proxima.data.titulo}</b></a>}
       </nav>
     </article>
   </div>
 </Base>
 
 <style>
+  .volta {
+    margin-bottom: 1.4rem;
+    font-weight: 600;
+  }
   .layout {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
     gap: 3rem;
     align-items: start;
-  }
-  h1 {
-    font-size: clamp(2rem, 6vw, 3rem);
-  }
-  .resumo {
-    font-size: 1.2rem;
-    color: var(--muted);
-    max-width: var(--leitura);
-    margin-bottom: 2rem;
-  }
-  .vizinhos {
-    display: flex;
-    justify-content: space-between;
-    gap: 1.5rem;
-    max-width: var(--leitura);
-    margin-top: 3.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.95rem;
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
   @media (max-width: 860px) {
     .layout {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0;
+    }
+  }
+  .vizinhos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    max-width: 46rem;
+    margin-top: 4rem;
+  }
+  .vizinhos a {
+    padding: 1.1rem 1.25rem;
+    border-radius: 18px;
+    border-top: 6px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgb(10 20 50 / 0.1);
+    transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .vizinhos a:hover {
+    transform: translateY(-4px);
+  }
+  .vizinhos span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .vizinhos b {
+    font-family: var(--fonte-titulo);
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+  .vizinhos .prox {
+    grid-column: 2;
+  }
+  @media (max-width: 560px) {
+    .vizinhos {
+      grid-template-columns: 1fr;
+    }
+    .vizinhos .prox {
+      grid-column: auto;
     }
   }
 </style>

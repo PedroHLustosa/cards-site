@@ -2,7 +2,9 @@ const REPO = 'PedroHLustosa/cards-site';
 
 export const SITE = {
   nome: 'Cards',
+  // APK da página Baixar. O app instalado se atualiza sozinho até a versaoApp.
   versaoAtual: '1.3.0',
+  versaoApp: '1.3.1',
   repo: REPO,
   repoUrl: `https://github.com/${REPO}`,
   apkUrl: `https://github.com/${REPO}/releases/latest/download/cards.apk`,

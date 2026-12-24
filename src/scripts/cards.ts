@@ -79,8 +79,8 @@ export const selo = (nome: string, texto: string, tom = '') =>
 
 export const pontos = (d: Dif) => PONTOS[d];
 
-/** Miolo do card, igual ao do quadro do app. */
-export function cardHTML(c: CardApp, op: { hoje: string; dia?: string; pessoas?: Pessoa[]; finalizado?: boolean; menu?: boolean }) {
+/** Miolo do card, igual ao do quadro do app. Dificuldade e pontos só existem nos times. */
+export function cardHTML(c: CardApp, op: { hoje: string; dia?: string; pessoas?: Pessoa[]; finalizado?: boolean; menu?: boolean; dificuldade?: boolean }) {
   const dia = op.dia ?? op.hoje;
   const selos = [
     c.prioridade ? selo('bandeira', 'Prioridade', 'marca') : '',
@@ -94,15 +94,16 @@ export function cardHTML(c: CardApp, op: { hoje: string; dia?: string; pessoas?:
   ].join('');
   const p = pontos(c.dif);
   const gente = (op.pessoas ?? []).filter((x) => c.resp.includes(x.id));
+  const pe = [
+    c.prazo ? `<span>${icone('calendario', 14)}${diaMes(c.prazo)}${c.hora ? ` ${c.hora}` : ''}</span>` : '',
+    op.dificuldade ? `<span>${icone('raio', 14)}${ROTULO_DIF[c.dif]} · ${p} pt${p === 1 ? '' : 's'}</span>` : '',
+    gente.length ? `<span class="a-gente">${gente.map((g) => avatar(g)).join('')}</span>` : '',
+  ].join('');
   return `<span class="a-linha" style="background:${c.cor ?? 'transparent'}"></span>
   <div class="a-corpo">
     <div class="a-titulo"><b>${esc(c.titulo)}</b>${op.menu ? `<button type="button" class="a-mover" data-menu="${c.id}" aria-label="Mover ${esc(c.titulo)} para">${icone('mover', 18)}</button>` : ''}</div>
     ${c.desc ? `<p class="a-desc">${esc(c.desc)}</p>` : ''}
     ${selos ? `<div class="a-selos">${selos}</div>` : ''}
-    <div class="a-pe">
-      ${c.prazo ? `<span>${icone('calendario', 14)}${diaMes(c.prazo)}${c.hora ? ` ${c.hora}` : ''}</span>` : ''}
-      <span>${icone('raio', 14)}${ROTULO_DIF[c.dif]} · ${p} pt${p === 1 ? '' : 's'}</span>
-      <span class="a-gente">${gente.map((g) => avatar(g)).join('')}</span>
-    </div>
+    ${pe ? `<div class="a-pe">${pe}</div>` : ''}
   </div>`;
 }

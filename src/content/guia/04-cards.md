@@ -1,7 +1,7 @@
 ---
 titulo: "Cards"
 ordem: 4
-resumo: "O que cabe em um card: prazo, lembrete, dificuldade, comentários, adiar com motivo e privacidade."
+resumo: "O que cabe em um card: prazo, lembrete, comentários, adiar com motivo e privacidade."
 ---
 
 ## O que dá para preencher
@@ -13,12 +13,12 @@ Ao criar um card, só o título é obrigatório. O resto é opcional:
 - **Prazo:** com hora, o card vence naquele minuto; sem hora, vale até o fim do dia.
 - **Avisar sobre o prazo:** um aviso antes de vencer.
 - **Me lembrar:** um lembrete pessoal, que só você recebe. Não precisa de prazo.
-- **Dificuldade**, que vira pontos de carga (veja o [dashboard](../dashboard/)).
 - **Cor**, que pinta a linha do topo do card.
 - **Etiquetas**.
 - **Repetir:** transforma o card em [recorrente](../cards-recorrentes/).
 - **Campos extras**, quando o plano do time permite.
 - **Responsáveis**, nos times. Sem escolher ninguém, você é o responsável.
+- **Dificuldade**, só nos times. Ela vira pontos de carga (veja o [dashboard](../dashboard/)).
 
 ## Abrir um card
 

@@ -183,12 +183,12 @@ export function iniciarApp(tela: HTMLElement, aoCumprir: (m: Missao) => void) {
             const l = lista.filter((c) => c.col === i).sort((a, b) => Number(!!b.prioridade) - Number(!!a.prioridade));
             const pt = l.reduce((s, c) => s + pontos(c.dif), 0);
             return `<section class="v-col" data-col="${i}" aria-label="${esc(col.nome)}"><div class="a-linha" style="background:${col.cor}"></div>
-              <header><i style="background:${col.cor}"></i><b>${esc(col.nome)}</b><span>${l.length} card${l.length === 1 ? '' : 's'} · ${pt} pt${pt === 1 ? '' : 's'}</span></header>
+              <header><i style="background:${col.cor}"></i><b>${esc(col.nome)}</b><span>${l.length} card${l.length === 1 ? '' : 's'}${tipo === 'time' ? ` · ${pt} pt${pt === 1 ? '' : 's'}` : ''}</span></header>
               <div class="v-lista">${
                 l
                   .map(
                     (c) =>
-                      `<div class="a-card${c.id === ultimoCriado ? ' chegou' : ''}" data-card="${c.id}" role="button" tabindex="0" aria-label="Abrir ${esc(c.titulo)}">${cardHTML(c, { hoje, dia, finalizado: fim(c), menu: true, pessoas: tipo === 'time' ? f().pessoas : [] })}</div>`,
+                      `<div class="a-card${c.id === ultimoCriado ? ' chegou' : ''}" data-card="${c.id}" role="button" tabindex="0" aria-label="Abrir ${esc(c.titulo)}">${cardHTML(c, { hoje, dia, finalizado: fim(c), menu: true, dificuldade: tipo === 'time', pessoas: tipo === 'time' ? f().pessoas : [] })}</div>`,
                   )
                   .join('') || '<p class="v-vazio">Sem cards</p>'
               }</div></section>`;
@@ -269,11 +269,11 @@ export function iniciarApp(tela: HTMLElement, aoCumprir: (m: Missao) => void) {
     corpo.innerHTML = `<div class="v-rola v-dash">
       <div class="v-filtros sem">${chip('periodo', 'hoje', 'Hoje', periodo === 'hoje')}${chip('periodo', 'semana', 'Semana', periodo === 'semana')}${chip('periodo', 'mes', 'Mês', periodo === 'mes')}</div>
       <h4>Situação agora</h4><div class="v-secao v-dupla">
-        ${stat('Ainda não concluídos', abertos.length, `${pts(abertos)} pontos de carga`)}
-        ${stat('Atrasados', atras.length, atras.length ? 'prazo já venceu' : 'Nenhum card com prazo vencido', atras.length ? 'critico' : 'sucesso')}</div>
+        ${stat('Ainda não concluídos', abertos.length, tipo === 'time' ? `${pts(abertos)} pontos de carga` : '')}
+        ${stat('Atrasados', atras.length, atras.length ? 'Prazo já venceu' : 'Nenhum card com prazo vencido', atras.length ? 'critico' : 'sucesso')}</div>
       <h4>Concluídos no período</h4><div class="v-secao"><div class="v-dupla">
         ${stat('Concluídos (total)', total, '', 'sucesso')}
-        ${stat('Pontos entregues', b.pts + pts(conc))}
+        ${tipo === 'time' ? stat('Pontos entregues', b.pts + pts(conc)) : ''}
         ${stat('Não feitos', b.nao + cs.filter((c) => cat(c) === 'nao_feita').length, '', 'atencao')}
         ${stat('Adiamentos', b.adia + f().adiamentos)}</div>
         ${barra('No prazo', noPrazo, total, '#22C55E')}${barra('Atrasados', atrasados, total, '#EF4444')}${barra('Sem prazo', total - noPrazo - atrasados, total, '#9CA3AF')}</div>
@@ -309,7 +309,7 @@ export function iniciarApp(tela: HTMLElement, aoCumprir: (m: Missao) => void) {
         ${rot('Executar em (dia em que o card aparece no quadro)')}<div class="v-ops">${chip('n-exec', hoje, 'Hoje', novo.exec === hoje)}${chip('n-exec', am, 'Amanhã', novo.exec === am)}</div>
         ${rot('Prazo (opcional)')}<div class="v-ops">${chip('n-prazo', hoje, 'Hoje', novo.prazo === hoje)}${chip('n-prazo', am, 'Amanhã', novo.prazo === am)}</div>
         ${rot('Me lembrar (opcional, não precisa de prazo)')}<div class="v-ops">${['08:00', '12:00', '18:00'].map((h) => chip('n-lemb', h, h, novo.lembrete === h)).join('')}</div>
-        ${rot('Dificuldade')}<div class="v-ops">${(['facil', 'medio', 'dificil'] as Dif[]).map((d) => chip('n-dif', d, ROTULO_DIF[d], novo.dif === d)).join('')}</div>
+        ${tipo === 'time' ? `${rot('Dificuldade')}<div class="v-ops">${(['facil', 'medio', 'dificil'] as Dif[]).map((d) => chip('n-dif', d, ROTULO_DIF[d], novo.dif === d)).join('')}</div>` : ''}
         ${rot('Cor')}${cores(novo.cor)}
         <button type="submit" class="v-cheio">Criar card</button>
       </form>`;
@@ -343,7 +343,7 @@ export function iniciarApp(tela: HTMLElement, aoCumprir: (m: Missao) => void) {
       <div class="a-selos">${c.prioridade ? selo('bandeira', 'Prioridade', 'marca') : ''}${cat(c) === 'concluida' ? selo('feito', 'Concluído', 'sucesso') : ''}${cat(c) === 'nao_feita' ? selo('alerta', 'Não feito', 'critico') : ''}${c.adiado ? selo('relogio', 'Adiado', 'atencao') : ''}${c.lembrete && !done ? selo('alarme', c.lembrete, 'marca') : ''}</div>
       ${c.desc ? `<p class="v-txt">${esc(c.desc)}</p>` : ''}
       <p class="v-txt v-colatual"><i style="background:${col.cor}"></i>${esc(col.nome)}</p>
-      <p class="v-dado">Executar em: ${diaMes(c.exec)}</p><p class="v-dado">Prazo: ${c.prazo ? `${diaMes(c.prazo)}${c.hora ? ` ${c.hora}` : ''}` : 'sem prazo'}</p><p class="v-dado">Dificuldade: ${ROTULO_DIF[c.dif]} · ${pt} pt${pt === 1 ? '' : 's'}</p>
+      <p class="v-dado">Executar em: ${diaMes(c.exec)}</p><p class="v-dado">Prazo: ${c.prazo ? `${diaMes(c.prazo)}${c.hora ? ` ${c.hora}` : ''}` : 'sem prazo'}</p>${tipo === 'time' ? `<p class="v-dado">Dificuldade: ${ROTULO_DIF[c.dif]} · ${pt} pt${pt === 1 ? '' : 's'}</p>` : ''}
       ${tipo === 'time' ? `<p class="v-sec">Responsáveis</p>${f().pessoas.filter((x) => c.resp.includes(x.id)).map((x) => `<div class="v-resp">${avatar(x, 28)}<b style="color:var(--u${x.cor})">${esc(x.nome)}</b></div>`).join('')}` : ''}
       <p class="v-sec">Ações</p><div class="v-ops">${acao('mover', 'mover', 'Mover para')}${done ? '' : acao('adiar', 'relogio', 'Adiar') + acao('prioridade', 'bandeira', c.prioridade ? 'Remover prioridade' : 'Marcar como prioridade') + acao('lembrete', 'alarme', 'Lembrete')}</div>
       <div class="v-painel">${p}</div>

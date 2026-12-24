@@ -282,6 +282,10 @@ const colunas = modelo('simples').colunas;
       flex: 1;
       width: auto;
     }
+    /* os dois botões dividem a linha: aqui o texto vale mais que o ícone */
+    .proposta .btn :global(svg) {
+      display: none;
+    }
     .quadro {
       min-height: 330px;
       gap: 10px;

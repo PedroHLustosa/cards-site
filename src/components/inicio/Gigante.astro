@@ -1,0 +1,105 @@
+---
+// Um card do tamanho da tela. Os quatro se empilham conforme a página rola.
+interface Props {
+  id: string;
+  cor: string;
+  titulo: string;
+  texto: string;
+}
+const { id, cor, titulo, texto } = Astro.props;
+---
+
+<section class="gigante" id={id} style={`--fundo:${cor}`} aria-labelledby={`${id}-t`}>
+  <div class="dentro">
+    <div class="fala">
+      <h2 id={`${id}-t`}>{titulo}</h2>
+      <p>{texto}</p>
+      <slot name="controles" />
+    </div>
+    <div class="cena">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .gigante {
+    position: relative;
+    margin: 0 clamp(0.5rem, 1.2vw, 1rem) 1.5rem;
+    padding: clamp(2.2rem, 5vw, 4.5rem) clamp(1.1rem, 4vw, 4rem);
+    border-radius: clamp(26px, 3vw, 44px);
+    background: var(--fundo);
+    color: #14161b;
+    overflow: hidden;
+    scroll-margin-top: 4.5rem;
+  }
+  .dentro {
+    width: min(100%, 1280px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  h2 {
+    margin-bottom: 0.35em;
+    font-size: clamp(2.5rem, 5vw, 4.4rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .fala > p {
+    max-width: 42ch;
+    font-size: 1.15rem;
+    line-height: 1.45;
+  }
+  .gigante :global(:focus-visible) {
+    outline-color: #14161b;
+  }
+  /* controles sobre a cor do card */
+  .gigante :global(.op) {
+    font: inherit;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    border: 2px solid #14161b;
+    background: none;
+    color: #14161b;
+    cursor: pointer;
+  }
+  .gigante :global(.op[aria-pressed='true']) {
+    background: #14161b;
+    color: #fff;
+  }
+  .gigante :global(.ops) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .gigante :global(.obs) {
+    margin: 1.2rem 0 0;
+    max-width: 46ch;
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 960px) {
+    .dentro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* empilha só quando o card inteiro cabe na tela */
+  @media (min-width: 961px) and (min-height: 740px) {
+    .gigante {
+      position: sticky;
+      top: 4.75rem;
+      min-height: min(calc(100svh - 6rem), 860px);
+      display: grid;
+      align-items: center;
+      padding-block: 2.5rem;
+      box-shadow: 0 -14px 40px rgb(0 0 0 / 0.16);
+    }
+  }
+</style>

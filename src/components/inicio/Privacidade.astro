@@ -1,0 +1,218 @@
+---
+import Gigante from './Gigante.astro';
+
+const pessoas = [
+  { id: 'carla', nome: 'Carla', papel: 'lidera' },
+  { id: 'ana', nome: 'Ana', papel: 'membro' },
+  { id: 'bruno', nome: 'Bruno', papel: 'membro' },
+];
+const cards = [
+  { id: 'p1', t: 'Fechar a folha', cor: '#EF4444', resp: 'carla' },
+  { id: 'p2', t: 'Orçamento do cliente', cor: '#F97316', resp: 'ana' },
+  { id: 'p3', t: 'Entrega na zona sul', cor: '#22C55E', resp: 'bruno' },
+  { id: 'p4', t: 'Entrevista de quinta', cor: '#8B5CF6', resp: 'carla' },
+  { id: 'p5', t: 'Pedido de férias', cor: '#14B8A6', resp: 'ana' },
+  { id: 'p6', t: 'Conserto da van', cor: '#3B82F6', resp: 'bruno' },
+];
+const nome = (id: string) => pessoas.find((p) => p.id === id)!.nome;
+---
+
+<Gigante
+  id="privacidade"
+  cor="#F472B6"
+  titulo="Cada card, só para quem precisa ver"
+  texto="No time, um card aparece para os responsáveis e para quem lidera. Troque de pessoa e veja o quadro pelos olhos dela."
+>
+  <div slot="controles">
+    <div class="ops quem" role="group" aria-label="Ver o quadro como">
+      {
+        pessoas.map((p) => (
+          <button type="button" class="op" data-ver={p.id} aria-pressed={p.id === 'carla' ? 'true' : 'false'}>
+            {p.nome} ({p.papel})
+          </button>
+        ))
+      }
+    </div>
+    <p class="obs" data-priv-dica aria-live="polite"></p>
+  </div>
+
+  <ul class="cartas" data-cartas>
+    {
+      cards.map((c) => (
+        <li data-carta={c.id} data-resp={c.resp} style={`--cor:${c.cor}`}>
+          <div class="vira">
+            <div class="frente">
+              <h3>{c.t}</h3>
+              <p>{nome(c.resp)} é responsável</p>
+              <div class="libera">
+                {pessoas
+                  .filter((p) => p.id !== 'carla' && p.id !== c.resp)
+                  .map((p) => (
+                    <button type="button" data-liberar={p.id} aria-pressed="false" aria-label={`Liberar ${c.t} para ${p.nome}`}>
+                      Liberar para {p.nome}
+                    </button>
+                  ))}
+              </div>
+            </div>
+            <div class="verso">
+              <span>Não aparece</span>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Gigante>
+
+<style>
+  .quem {
+    margin-top: 1.4rem;
+  }
+  .cartas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+    perspective: 1400px;
+  }
+  .vira {
+    position: relative;
+    height: 236px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1.1);
+    transition-delay: var(--atraso, 0ms);
+  }
+  [data-carta].oculto .vira {
+    transform: rotateY(180deg);
+  }
+  .frente,
+  .verso {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    backface-visibility: hidden;
+    overflow: hidden;
+  }
+  .frente {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 14px;
+    border-top: 7px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  [data-carta].oculto .frente {
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
+  .verso {
+    display: grid;
+    place-items: center;
+    transform: rotateY(180deg);
+    background: #14161b;
+    color: #fff;
+    font-weight: 600;
+  }
+  .verso::before {
+    content: '';
+    position: absolute;
+    inset: 11px;
+    border-radius: 10px;
+    border: 2px solid #f472b6;
+    background: repeating-linear-gradient(45deg, #3b1c2d 0 9px, #14161b 9px 18px);
+  }
+  .verso span {
+    position: relative;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #14161b;
+  }
+  h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.2rem;
+  }
+  .frente p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+  .libera {
+    margin-top: auto;
+    display: grid;
+    gap: 6px;
+  }
+  .libera button {
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-height: 2.4rem;
+    padding: 0.2rem 0.4rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .libera button[aria-pressed='true'] {
+    border-color: #14161b;
+    background: #f472b6;
+    color: #14161b;
+  }
+  @media (max-width: 600px) {
+    .cartas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .vira {
+      height: 214px;
+    }
+    .frente {
+      padding: 13px 11px 11px;
+    }
+    h3 {
+      font-size: 1.05rem;
+    }
+  }
+</style>
+
+<script>
+  const cartas = [...document.querySelectorAll<HTMLElement>('[data-carta]')];
+  const ver = [...document.querySelectorAll<HTMLButtonElement>('[data-ver]')];
+  const dica = document.querySelector<HTMLElement>('[data-priv-dica]');
+  const NOMES: Record<string, string> = { carla: 'Carla', ana: 'Ana', bruno: 'Bruno' };
+  let atual = 'carla';
+
+  function pintar() {
+    ver.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ver === atual)));
+    let n = 0;
+    cartas.forEach((c, i) => {
+      const liberado = c.querySelector(`[data-liberar="${atual}"][aria-pressed="true"]`);
+      const ve = atual === 'carla' || c.dataset.resp === atual || !!liberado;
+      if (ve) n++;
+      c.style.setProperty('--atraso', `${i * 55}ms`);
+      c.classList.toggle('oculto', !ve);
+      c.querySelector<HTMLElement>('.libera')!.style.visibility = atual === 'carla' ? '' : 'hidden';
+    });
+    if (dica)
+      dica.textContent =
+        atual === 'carla'
+          ? 'Carla lidera e vê os seis cards. Libere um deles para alguém e depois troque de pessoa.'
+          : `${NOMES[atual]} vê ${n} de ${cartas.length} cards. No app, os outros nem aparecem no quadro.`;
+  }
+  ver.forEach((b) =>
+    b.addEventListener('click', () => {
+      atual = b.dataset.ver!;
+      pintar();
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-liberar]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = `${on ? 'Liberado' : 'Liberar'} para ${NOMES[b.dataset.liberar!]}`;
+    }),
+  );
+  if (cartas.length) pintar();
+</script>

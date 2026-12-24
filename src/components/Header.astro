@@ -5,6 +5,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import Icon from './Icon.astro';
 import { url } from '../lib/url.js';
 
+const { capa = false } = Astro.props as { capa?: boolean };
 const itens = [
   { href: '/novidades/', rotulo: 'Novidades' },
   { href: '/como-funciona/', rotulo: 'Como funciona' },
@@ -15,7 +16,7 @@ const atual = Astro.url.pathname;
 const ativo = (href: string) => atual.startsWith(url(href));
 ---
 
-<header class="topo">
+<header class="topo" data-capa={capa ? '' : undefined}>
   <div class="container barra">
     <a class="marca" href={url('/')} aria-label="Cards, página inicial">
       <Image src={logo} alt="" width={36} height={36} />
@@ -56,6 +57,31 @@ const ativo = (href: string) => atual.startsWith(url(href));
     background: color-mix(in srgb, var(--bg) 92%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
+    transition: background 0.25s, border-color 0.25s;
+  }
+  /* sobre a abertura azul: topo transparente com texto branco */
+  .topo[data-capa]:not([data-rolou]) {
+    background: transparent;
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+  .topo[data-capa]:not([data-rolou]) .marca {
+    color: #fff;
+  }
+  .topo[data-capa]:not([data-rolou]) .baixar {
+    background: #fff;
+    color: #14161b;
+  }
+  @media (min-width: 861px) {
+    .topo[data-capa]:not([data-rolou]) .menu a {
+      color: #fff;
+    }
+    .topo[data-capa]:not([data-rolou]) .menu a:hover {
+      background: #1d4ed8;
+    }
+  }
+  .topo[data-capa] .barra {
+    width: calc(100% - 2 * clamp(1rem, 3vw, 2.5rem));
   }
   .barra {
     display: flex;
@@ -151,6 +177,13 @@ const ativo = (href: string) => atual.startsWith(url(href));
 </style>
 
 <script>
+  const topo = document.querySelector<HTMLElement>('.topo[data-capa]');
+  if (topo) {
+    const conferir = () => topo.toggleAttribute('data-rolou', scrollY > 40);
+    conferir();
+    addEventListener('scroll', conferir, { passive: true });
+  }
+
   const botao = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.getElementById('menu');
   function alternar(abrir: boolean) {

@@ -1,0 +1,272 @@
+---
+import Gigante from './Gigante.astro';
+---
+
+<Gigante
+  id="carga"
+  cor="#60A5FA"
+  titulo="Três cards podem pesar mais que seis"
+  texto="Cada card vale pontos pela dificuldade: fácil 1, médio 3, difícil 5. Arraste os cards entre as pessoas e veja a carga do time mudar."
+>
+  <div slot="controles">
+    <button type="button" class="op reset" data-carga-reset>Voltar ao começo</button>
+    <p class="obs">Os pontos aparecem em todos os times. O nível de carga (normal, alta ou sobrecarga) é para quem lidera, no plano Avançado.</p>
+  </div>
+  <p class="sr-only" role="status" data-carga-aviso></p>
+  <div class="pratos" data-pratos></div>
+  <p class="media" data-media></p>
+</Gigante>
+
+<style>
+  .reset {
+    margin-top: 0.6rem;
+  }
+  .pratos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.6vw, 22px);
+    height: 520px;
+    align-items: end;
+  }
+  .pratos :global(.pessoa) {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 16px;
+  }
+  .pratos :global(.pessoa.alvo) {
+    background: rgb(255 255 255 / 0.28);
+  }
+  .pratos :global(.pilha) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 0 8px 5px;
+  }
+  .pratos :global(.peso) {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--alt);
+    padding: 5px 10px 6px;
+    border-radius: 11px;
+    border-top: 4px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.15;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    overflow: hidden;
+  }
+  .pratos :global(.peso:focus-visible) {
+    outline: 3px solid #14161b;
+    outline-offset: 2px;
+  }
+  .pratos :global(.peso small) {
+    white-space: nowrap;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .pratos :global(.peso[data-p='1']) {
+    flex-direction: row;
+    align-items: center;
+  }
+  .pratos :global(.peso.pego) {
+    position: relative;
+    z-index: 5;
+    cursor: grabbing;
+    box-shadow: 0 16px 34px rgb(0 0 0 / 0.3);
+  }
+  .pratos :global(.base) {
+    padding: 12px 10px;
+    border-radius: 14px;
+    background: #14161b;
+    color: #fff;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .pratos :global(.base b) {
+    display: block;
+    font-size: 1.05rem;
+  }
+  .pratos :global(.base .pt) {
+    font-size: 0.95rem;
+  }
+  .pratos :global(.nivel) {
+    display: block;
+    margin-top: 6px;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: #4ade80;
+    color: #14161b;
+    font-size: 0.86rem;
+    font-weight: 650;
+    transition: background 0.25s;
+  }
+  .pratos :global([data-nivel='alta'] .nivel) {
+    background: #fbbf24;
+  }
+  .pratos :global([data-nivel='sobrecarga'] .nivel) {
+    background: #f87171;
+  }
+  .media {
+    margin: 1rem 0 0;
+    text-align: center;
+    font-weight: 600;
+  }
+  @media (max-width: 600px) {
+    .pratos {
+      height: 470px;
+    }
+    .pratos :global(.pilha) {
+      padding-inline: 2px;
+    }
+    .pratos :global(.peso) {
+      padding-inline: 7px;
+      font-size: 0.82rem;
+    }
+    .pratos :global(.base) {
+      padding-inline: 4px;
+    }
+    .pratos :global(.nivel) {
+      font-size: 0.76rem;
+    }
+  }
+</style>
+
+<script>
+  import { PONTOS, niveisDeCarga } from '../../lib/quadro.js';
+  import { ROTULO_DIF, esc, type Dif } from '../../scripts/cards';
+
+  const pratos = document.querySelector<HTMLElement>('[data-pratos]');
+  const aviso = document.querySelector<HTMLElement>('[data-carga-aviso]');
+  const elMedia = document.querySelector<HTMLElement>('[data-media]');
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (pratos && aviso && elMedia) {
+    const gente = ['Ana', 'Bruno', 'Davi'];
+    const NIVEL = { normal: 'Carga normal', alta: 'Carga alta', sobrecarga: 'Sobrecarga' };
+    const ALT: Record<Dif, number> = { facil: 34, medio: 62, dificil: 96 };
+    const inicio = (): { id: string; t: string; dif: Dif; cor: string; de: number }[] => [
+      { id: 'a', t: 'Responder dúvida', dif: 'facil', cor: '#22C55E', de: 0 },
+      { id: 'b', t: 'Enviar nota', dif: 'facil', cor: '#14B8A6', de: 0 },
+      { id: 'c', t: 'Ligar ao cliente', dif: 'facil', cor: '#EAB308', de: 0 },
+      { id: 'd', t: 'Agendar visita', dif: 'facil', cor: '#EC4899', de: 0 },
+      { id: 'e', t: 'Migrar os dados', dif: 'dificil', cor: '#EF4444', de: 1 },
+      { id: 'f', t: 'Corrigir o relatório', dif: 'dificil', cor: '#F97316', de: 1 },
+      { id: 'g', t: 'Treinar atendente', dif: 'medio', cor: '#8B5CF6', de: 1 },
+      { id: 'h', t: 'Revisar o manual', dif: 'medio', cor: '#3B82F6', de: 2 },
+    ];
+    let cards = inicio();
+
+    pratos.innerHTML = gente
+      .map((g, i) => `<div class="pessoa" data-i="${i}" role="group" aria-label="${g}"><div class="pilha"></div><div class="base"><b>${g}</b><span class="pt"></span><span class="nivel"></span></div></div>`)
+      .join('');
+    const cols = [...pratos.children] as HTMLElement[];
+    const els = new Map<string, HTMLButtonElement>();
+    for (const c of cards) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'peso';
+      b.dataset.p = String(PONTOS[c.dif]);
+      b.style.cssText = `--alt:${ALT[c.dif]}px;--cor:${c.cor}`;
+      b.innerHTML = `<span>${esc(c.t)}</span><small>${PONTOS[c.dif]} pt${PONTOS[c.dif] > 1 ? 's' : ''}</small>`;
+      els.set(c.id, b);
+      ligar(b, c.id);
+    }
+
+    function pintar(animar = true) {
+      const antes = new Map([...els].map(([id, el]) => [id, el.getBoundingClientRect()]));
+      cards.forEach((c) => {
+        els.get(c.id)!.style.transform = '';
+        cols[c.de].querySelector('.pilha')!.append(els.get(c.id)!);
+        els.get(c.id)!.setAttribute('aria-label', `${c.t}, ${ROTULO_DIF[c.dif]}, com ${gente[c.de]}. Passar para ${gente[(c.de + 1) % 3]}`);
+      });
+      const pts = gente.map((_, i) => cards.filter((c) => c.de === i).reduce((s, c) => s + PONTOS[c.dif], 0));
+      const { media, niveis } = niveisDeCarga(pts);
+      cols.forEach((c, i) => {
+        c.dataset.nivel = niveis[i];
+        const n = cards.filter((x) => x.de === i).length;
+        c.querySelector('.pt')!.textContent = `${n} card${n === 1 ? '' : 's'}, ${pts[i]} pt${pts[i] === 1 ? '' : 's'}`;
+        c.querySelector('.nivel')!.textContent = NIVEL[niveis[i]];
+      });
+      elMedia!.textContent = `Média do time: ${media.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} pontos`;
+      if (animar && !calmo)
+        els.forEach((el, id) => {
+          const a = antes.get(id)!;
+          const d = el.getBoundingClientRect();
+          const x = a.left - d.left;
+          const y = a.top - d.top;
+          if (a.width && Math.abs(x) + Math.abs(y) > 1) el.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+        });
+      return niveis;
+    }
+    function passar(id: string, para: number) {
+      const c = cards.find((x) => x.id === id)!;
+      c.de = para;
+      cards = [...cards.filter((x) => x !== c), c];
+      const n = pintar();
+      aviso!.textContent = `${c.t} passou para ${gente[para]}. ${gente.map((g, i) => `${g}: ${NIVEL[n[i]]}`).join('. ')}.`;
+    }
+
+    function ligar(b: HTMLButtonElement, id: string) {
+      let x0 = 0;
+      let y0 = 0;
+      let on = false;
+      let arrastou = false;
+      const alvo = (x: number) => cols.findIndex((c) => { const r = c.getBoundingClientRect(); return x >= r.left - 11 && x <= r.right + 11; });
+      b.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        on = true;
+        arrastou = false;
+        x0 = e.clientX;
+        y0 = e.clientY;
+        b.setPointerCapture(e.pointerId);
+      });
+      b.addEventListener('pointermove', (e) => {
+        if (!on) return;
+        const dx = e.clientX - x0;
+        const dy = e.clientY - y0;
+        if (!arrastou && Math.hypot(dx, dy) < 6) return;
+        arrastou = true;
+        b.classList.add('pego');
+        b.style.transform = `translate(${dx}px,${dy}px) rotate(2deg)`;
+        const k = alvo(e.clientX);
+        cols.forEach((c, i) => c.classList.toggle('alvo', i === k));
+      });
+      const fim = (e: PointerEvent) => {
+        if (!on) return;
+        on = false;
+        if (!arrastou) return;
+        const k = e.type === 'pointerup' ? alvo(e.clientX) : -1;
+        const c = cards.find((x) => x.id === id)!;
+        if (k >= 0 && k !== c.de) passar(id, k);
+        else pintar();
+        b.classList.remove('pego');
+        cols.forEach((x) => x.classList.remove('alvo'));
+      };
+      b.addEventListener('pointerup', fim);
+      b.addEventListener('pointercancel', fim);
+      // toque simples ou teclado: passa para a próxima pessoa
+      b.addEventListener('click', () => {
+        if (arrastou) return void (arrastou = false);
+        passar(id, (cards.find((x) => x.id === id)!.de + 1) % 3);
+        b.focus({ preventScroll: true });
+      });
+    }
+    document.querySelector('[data-carga-reset]')?.addEventListener('click', () => {
+      cards = inicio();
+      pintar();
+    });
+    pintar(false);
+  }
+</script>

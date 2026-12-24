@@ -1,0 +1,308 @@
+---
+import Icon from '../Icon.astro';
+import { url } from '../../lib/url.js';
+import { modelo } from '../../data/modelos.js';
+
+const colunas = modelo('simples').colunas;
+---
+
+<section class="abertura" data-abertura data-estado="solto">
+  <div class="texto">
+    <h1><span>Seu dia,</span> <span>em cards</span></h1>
+    <div class="linha">
+      <div class="proposta">
+        <p>Um quadro para organizar suas tarefas, metas e estudos, ou a rotina de um time inteiro.</p>
+        <a class="btn claro" href={url('/baixar/')}>
+          <Icon nome="baixar" />
+          Baixar para Android
+        </a>
+      </div>
+      <div class="controles">
+        <form data-form autocomplete="off">
+          <label class="sr-only" for="novo-card">O que precisa ser feito?</label>
+          <input id="novo-card" type="text" maxlength="48" placeholder="O que precisa ser feito?" />
+          <button type="submit" class="btn claro">Criar card</button>
+        </form>
+        <button type="button" class="organizar" data-organizar>
+          <Icon nome="camadas" />
+          <span>Organizar o dia</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quadro" aria-hidden="true">
+    {
+      colunas.map((c) => (
+        <div class="col" data-col style={`--cc:${c.cor}`}>
+          <p>
+            <i />
+            {c.nome}
+            <span data-n>0</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="palco" data-palco aria-hidden="true"></div>
+  <p class="sr-only" role="status" data-aviso></p>
+</section>
+
+<style>
+  .abertura {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    min-height: 780px;
+    max-height: 1100px;
+    margin-top: -4rem;
+    padding: 5rem clamp(1rem, 3vw, 2.5rem) 1.25rem;
+    background: #2563eb;
+    color: #fff;
+    overflow: hidden;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(5.4rem, 15.4vw, 19rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+  .linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(1.1rem, 2.4vw, 2.2rem);
+  }
+  .proposta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .proposta p {
+    margin: 0;
+    max-width: 36ch;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  .claro {
+    background: #fff;
+    color: #14161b;
+    white-space: nowrap;
+    flex: none;
+  }
+  .controles {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 3;
+  }
+  .proposta .btn {
+    position: relative;
+    z-index: 3;
+  }
+  form {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: #1d4ed8;
+  }
+  form:focus-within {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  input {
+    font: inherit;
+    width: 15rem;
+    min-width: 0;
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    outline: none;
+  }
+  input::placeholder {
+    color: #dbe6ff;
+  }
+  form .btn {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+  }
+  .organizar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font: inherit;
+    font-weight: 650;
+    white-space: nowrap;
+    min-width: 12.2rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 14px;
+    border: 0;
+    background: #14161b;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .organizar:active {
+    transform: scale(0.96);
+  }
+  .abertura :focus-visible {
+    outline-color: #fff;
+  }
+
+  .quadro {
+    flex: 1;
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 1.4rem;
+    min-height: 0;
+  }
+  .col {
+    flex: 1;
+    border-radius: 18px;
+    background: #1d4ed8;
+    border-top: 5px solid var(--cc);
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+      opacity 0.35s,
+      transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+      background 0.2s;
+  }
+  [data-estado='quadro'] .col {
+    opacity: 1;
+    transform: none;
+  }
+  .col.alvo {
+    background: #1e40af;
+  }
+  .col p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 14px;
+    font-weight: 600;
+  }
+  .col i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cc);
+    box-shadow: 0 0 0 2px #fff;
+  }
+  .col span {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .palco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .palco:global(.pronto) {
+    visibility: visible;
+  }
+  .palco :global(.solto) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--larg, 230px);
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+    touch-action: pan-y;
+    will-change: transform;
+    box-shadow: 0 6px 18px rgb(10 25 80 / 0.28);
+  }
+  .palco :global(.pego) {
+    cursor: grabbing;
+    z-index: 50 !important;
+    box-shadow: 0 18px 40px rgb(10 25 80 / 0.42);
+  }
+
+  @media (max-width: 1180px) {
+    .linha {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  @media (max-width: 700px) {
+    .abertura {
+      height: auto;
+      min-height: max(100svh, 860px);
+      max-height: none;
+    }
+    h1 {
+      font-size: min(26.5vw, 9.5rem);
+    }
+    h1 span {
+      display: block;
+    }
+    .linha {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      gap: 0.75rem;
+    }
+    .proposta,
+    .controles {
+      display: contents;
+    }
+    .proposta p,
+    form {
+      grid-column: 1 / -1;
+    }
+    form {
+      order: 1;
+      position: relative;
+      z-index: 3;
+    }
+    .proposta .btn,
+    .organizar {
+      min-width: 0;
+      min-height: 3.1rem;
+      padding-inline: 0.5rem;
+      gap: 0.45rem;
+      font-size: 0.95rem;
+      position: relative;
+      z-index: 3;
+    }
+    input {
+      flex: 1;
+      width: auto;
+    }
+    .quadro {
+      min-height: 330px;
+      gap: 10px;
+    }
+    .palco :global(.a-corpo) {
+      padding: 9px 10px;
+      gap: 6px;
+    }
+    .palco :global(.a-titulo) {
+      font-size: 14px;
+    }
+    .palco :global(.a-pe),
+    .palco :global(.a-selo) {
+      font-size: 11.5px;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarAbertura } from '../../scripts/abertura';
+  const raiz = document.querySelector<HTMLElement>('[data-abertura]');
+  // espera as fontes para medir os cards no tamanho certo
+  if (raiz) (document.fonts?.ready ?? Promise.resolve()).then(() => iniciarAbertura(raiz));
+</script>

@@ -1,0 +1,153 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from '../Icon.astro';
+import { SITE } from '../../config.js';
+import { url } from '../../lib/url.js';
+
+const cores = ['#EC4899', '#F97316', '#EAB308', '#22C55E', '#14B8A6', '#8B5CF6', '#EF4444'];
+const guia = (await getCollection('guia')).sort((a, b) => a.data.ordem - b.data.ordem).slice(0, 7);
+---
+
+<section class="final">
+  <div class="texto container">
+    <h2>Monte o quadro de hoje</h2>
+    <p>Versão {SITE.versaoAtual}, para Android. O arquivo vem direto do GitHub e a página de download mostra como instalar.</p>
+    <p class="acoes">
+      <a class="btn claro" href={url('/baixar/')}>
+        <Icon nome="baixar" />
+        Baixar para Android
+      </a>
+      <a class="btn contorno" href={url('/como-funciona/')}>Ler o guia</a>
+    </p>
+  </div>
+  <nav class="leque" aria-label="Páginas do guia">
+    {
+      guia.map((g, i) => (
+        <a href={url(`/como-funciona/${g.id}/`)} style={`--i:${i - (guia.length - 1) / 2};--cor:${cores[i % cores.length]}`}>
+          <b>{g.data.titulo}</b>
+          <span>{g.data.resumo}</span>
+        </a>
+      ))
+    }
+  </nav>
+</section>
+
+<style>
+  .final {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    padding-top: clamp(4rem, 9vw, 7.5rem);
+    background: #2563eb;
+    color: #fff;
+    overflow: hidden;
+    text-align: center;
+  }
+  h2 {
+    font-size: clamp(3.2rem, 10vw, 9rem);
+    font-weight: 800;
+    font-stretch: 75%;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    margin-bottom: 0.3em;
+  }
+  .texto p {
+    max-width: 46ch;
+    margin-inline: auto;
+    font-size: 1.15rem;
+  }
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .claro {
+    background: #fff;
+    color: #14161b;
+  }
+  .contorno {
+    background: none;
+    border-color: #fff;
+    color: #fff;
+  }
+  .final :focus-visible {
+    outline-color: #fff;
+  }
+  .leque {
+    position: relative;
+    height: 400px;
+    margin-top: 1rem;
+  }
+  .leque a {
+    position: absolute;
+    left: calc(50% - 115px);
+    top: 90px;
+    width: 230px;
+    height: 330px;
+    padding: 20px 18px;
+    border-radius: 18px;
+    border-top: 8px solid var(--cor);
+    background: var(--surface);
+    color: var(--ink);
+    text-align: left;
+    text-decoration: none;
+    box-shadow: -6px 8px 26px rgb(10 25 80 / 0.3);
+    transform-origin: 50% 900px;
+    transform: rotate(calc(var(--i) * 10deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .leque a:hover,
+  .leque a:focus-visible {
+    transform: rotate(calc(var(--i) * 10deg)) translateY(-46px);
+  }
+  .leque b {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--fonte-titulo);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .leque span {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  /* o leque abre quando chega na tela */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .leque a {
+        animation: abre linear backwards;
+        animation-timeline: view();
+        animation-range: entry 20% cover 45%;
+      }
+    }
+  }
+  @keyframes abre {
+    from {
+      transform: rotate(0deg) translateY(160px);
+    }
+  }
+  @media (max-width: 760px) {
+    .leque {
+      display: flex;
+      gap: 12px;
+      height: auto;
+      padding: 0.5rem 1.25rem 2.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 1.25rem;
+    }
+    .leque a,
+    .leque a:hover,
+    .leque a:focus-visible {
+      position: static;
+      flex: none;
+      width: 210px;
+      height: 250px;
+      transform: none;
+      animation: none;
+      scroll-snap-align: start;
+      box-shadow: none;
+    }
+  }
+</style>

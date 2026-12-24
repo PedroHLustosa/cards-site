@@ -1,0 +1,220 @@
+---
+import Icon from '../Icon.astro';
+import { url } from '../../lib/url.js';
+
+const missoes = [
+  { id: 'criar', titulo: 'Crie um card', texto: 'Toque no botão + e escreva o que precisa ser feito.', cor: 'var(--c-azul)' },
+  { id: 'mover', titulo: 'Arraste para outra coluna', texto: 'No celular, segure o card antes de arrastar.', cor: 'var(--c-laranja)' },
+  { id: 'adiar', titulo: 'Adie um card e diga o motivo', texto: 'Ele vai para outro dia e o motivo fica no histórico.', cor: 'var(--c-amarelo)' },
+  { id: 'painel', titulo: 'Confira os números', texto: 'Abra o Dashboard: ele conta o que você acabou de fazer.', cor: 'var(--c-verde)' },
+];
+---
+
+<section class="vivo container" id="experimente" data-vivo>
+  <div class="lado">
+    <h2>Use o app aqui mesmo</h2>
+    <p class="intro">Este celular funciona. As telas seguem as do app de verdade, com dados de exemplo que ficam só nesta página.</p>
+
+    <div class="tipo" role="group" aria-label="Tipo de fluxo">
+      <button type="button" data-tipo="individual" aria-pressed="true">Só para mim</button>
+      <button type="button" data-tipo="time" aria-pressed="false">Com um time</button>
+    </div>
+
+    <ol class="missoes">
+      {
+        missoes.map((m) => (
+          <li style={`--cor:${m.cor}`} data-missao={m.id}>
+            <span class="marca">
+              <Icon nome="check" tamanho={18} />
+            </span>
+            <div>
+              <h3>{m.titulo}<span class="sr-only" data-feito /></h3>
+              <p>{m.texto}</p>
+            </div>
+            <button type="button" data-guiar={m.id} aria-label={`Mostrar onde: ${m.titulo}`}>
+              Mostrar
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="fim" data-fim hidden>
+      Pronto, você já sabe usar o Cards. <a href={url('/baixar/')}>Baixar o app</a>
+    </p>
+  </div>
+
+  <div class="aparelho">
+    <div class="tela" data-tela></div>
+    <noscript><p class="sem-js">Ative o JavaScript para usar a demonstração, ou leia o <a href={url('/como-funciona/')}>guia</a>.</p></noscript>
+  </div>
+</section>
+
+<style>
+  .vivo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem clamp(2rem, 7vw, 7rem);
+    align-items: center;
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+  }
+  h2 {
+    font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .intro {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 44ch;
+  }
+  .tipo {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 0.6rem 0 1.8rem;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  .tipo button {
+    font: inherit;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0.2rem 1.3rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tipo button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .missoes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 34rem;
+  }
+  .missoes li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .marca {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 11px;
+    border: 3px solid var(--cor);
+    color: transparent;
+    transition: background 0.25s, transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+  li.feita .marca {
+    background: var(--cor);
+    color: #14161b;
+    transform: rotate(-8deg) scale(1.08);
+  }
+  .missoes h3 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+  .missoes p {
+    margin: 0.1rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .missoes button {
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    color: var(--brand);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .fim {
+    margin: 1.2rem 0 0;
+    font-weight: 600;
+  }
+
+  .aparelho {
+    position: relative;
+    width: 396px;
+    padding: 10px;
+    border-radius: 52px;
+    background: #14161b;
+    box-shadow:
+      0 0 0 2px #3a3f4a,
+      0 40px 80px -20px rgb(10 25 80 / 0.45);
+  }
+  .tela {
+    height: 770px;
+    border-radius: 42px;
+  }
+  .sem-js {
+    position: absolute;
+    inset: 40% 2rem auto;
+    color: #fff;
+  }
+  .sem-js a {
+    color: #fff;
+  }
+
+  @media (max-width: 960px) {
+    .vivo {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .lado {
+      width: 100%;
+    }
+    .aparelho {
+      width: min(396px, 100%);
+      scroll-margin-top: 5rem;
+      border-radius: 44px;
+      padding: 8px;
+    }
+    .tela {
+      height: min(740px, calc(100svh - 6.5rem));
+      min-height: 560px;
+      border-radius: 36px;
+    }
+  }
+</style>
+
+<script>
+  import { iniciarApp, type Missao } from '../../scripts/app-vivo';
+
+  const raiz = document.querySelector<HTMLElement>('[data-vivo]');
+  if (raiz) {
+    const tela = raiz.querySelector<HTMLElement>('[data-tela]')!;
+    const itens = [...raiz.querySelectorAll<HTMLElement>('[data-missao]')];
+    const app = iniciarApp(tela, (m: Missao) => {
+      const li = itens.find((x) => x.dataset.missao === m)!;
+      li.classList.add('feita');
+      li.querySelector('[data-feito]')!.textContent = ' (feito)';
+      raiz.querySelector<HTMLElement>('[data-fim]')!.hidden = !itens.every((x) => x.classList.contains('feita'));
+    });
+    const tipos = raiz.querySelectorAll<HTMLButtonElement>('[data-tipo]');
+    tipos.forEach((b) => b.addEventListener('click', () => app.trocar(b.dataset.tipo as 'time')));
+    tela.addEventListener('fluxo', (e) => tipos.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === (e as CustomEvent).detail))));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-guiar]').forEach((b) =>
+      b.addEventListener('click', () => {
+        app.guiar(b.dataset.guiar as Missao);
+        if (matchMedia('(max-width: 960px)').matches) raiz.querySelector('.aparelho')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }),
+    );
+  }
+</script>

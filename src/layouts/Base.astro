@@ -7,8 +7,10 @@ import { url } from '../lib/url.js';
 interface Props {
   titulo?: string;
   descricao?: string;
+  /** A página abre com a cor cheia por trás do topo. */
+  capa?: boolean;
 }
-const { titulo, descricao = 'Cards é um quadro de cards para organizar o seu dia, sozinho ou com um time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
+const { titulo, capa = false, descricao = 'Cards é um quadro de cards para organizar o seu dia, sozinho ou com um time. Baixe o app para Android e acompanhe as novidades.' } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: seu dia, em cards';
 ---
 
@@ -35,11 +37,11 @@ const tituloCompleto = titulo ? `${titulo} | Cards` : 'Cards: seu dia, em cards'
   </head>
   <body>
     <a class="pular sr-only" href="#conteudo">Pular para o conteúdo</a>
-    <Header />
+    <Header capa={capa} />
     <main id="conteudo">
       <slot />
     </main>
-    <Footer />
+    <Footer colado={capa} />
   </body>
 </html>
 

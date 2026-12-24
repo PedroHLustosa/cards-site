@@ -1,9 +1,11 @@
 ---
 import { SITE } from '../config.js';
 import { url } from '../lib/url.js';
+
+const { colado = false } = Astro.props as { colado?: boolean };
 ---
 
-<footer class="rodape">
+<footer class:list={['rodape', { colado }]}>
   <div class="container grade">
     <div>
       <p class="nome">Cards</p>
@@ -31,6 +33,10 @@ import { url } from '../lib/url.js';
     background: var(--surface);
     padding-block: 2.5rem;
     margin-top: 3rem;
+  }
+  .rodape.colado {
+    margin-top: 0;
+    border-top: 0;
   }
   .grade {
     display: grid;
